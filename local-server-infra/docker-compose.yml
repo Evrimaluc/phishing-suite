@@ -1,0 +1,36 @@
+services:
+  phishing-mongo:
+    image: mongo:7
+    container_name: phishing-suite-mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - phishing_mongo_data:/data/db
+    networks:
+      - phishing-net
+
+  url-api:
+    build:
+      context: ../project-1-url-detector/backend
+      dockerfile: Dockerfile
+    container_name: phishing-url-api
+    restart: unless-stopped
+    depends_on:
+      - phishing-mongo
+    environment:
+      - SERVER_NODE=cloudevolution-home-server
+      - MONGO_URI=mongodb://phishing-mongo:27017/phishing_db
+      - MONGO_DB_NAME=phishing_db
+      - MONGO_COLLECTION_NAME=url_scans
+    ports:
+      - "8001:8001"
+    networks:
+      - phishing-net
+
+volumes:
+  phishing_mongo_data:
+
+networks:
+  phishing-net:
+    driver: bridge

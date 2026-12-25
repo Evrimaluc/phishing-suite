@@ -1,0 +1,111 @@
+import json
+import sys
+import time
+from typing import Any, Dict
+import joblib
+import numpy as np
+
+from app.config import ARTIFACTS_DIR, SERVER_NODE
+
+if str(ARTIFACTS_DIR) not in sys.path:
+    sys.path.insert(0, str(ARTIFACTS_DIR))
+
+from feature_extractor import extract_single_url_features  # noqa: E402
+
+
+class UrlModelService:
+    def __init__(self):
+        self.loaded: bool = False
+        self.tfidf = None
+        self.scaler = None
+        self.reducer = None
+        self.model = None
+        self.label_encoder = None
+        self.metadata: Dict[str, Any] = {}
+
+    def load(self):
+        meta_path = ARTIFACTS_DIR / "model_metadata.json"
+        if not meta_path.exists():
+            raise FileNotFoundError(f"Model metadata bulunamadı: {meta_path}")
+
+        with open(meta_path, "r", encoding="utf-8") as f:
+            self.metadata = json.load(f)
+
+        self.tfidf = joblib.load(ARTIFACTS_DIR / "tfidf.joblib")
+        self.scaler = joblib.load(ARTIFACTS_DIR / "scaler.joblib")
+        self.label_encoder = joblib.load(ARTIFACTS_DIR / "label_encoder.joblib")
+        self.model = joblib.load(ARTIFACTS_DIR / "best_model.joblib")
+
+        reducer_path = ARTIFACTS_DIR / "reducer.joblib"
+        if self.metadata.get("has_reducer") and reducer_path.exists():
+            self.reducer = joblib.load(reducer_path)
+        else:
+            self.reducer = None
+
+        self.loaded = True
+        print(
+            f"[ML] Model yüklendi: {self.metadata.get('model_name')} "
+            f"({self.metadata.get('reduction_method')} - {self.metadata.get('n_features_used')} boyut)"
+        )
+
+    def predict(self, raw_url: str) -> Dict[str, Any]:
+        if not self.loaded:
+            raise RuntimeError("Model henüz yüklenmedi.")
+
+        t0 = time.perf_counter()
+        url = raw_url.strip()
+
+        lex_features, risk_factors, url_summary = extract_single_url_features(url)
+        X_lex = np.asarray([lex_features], dtype=np.float32)
+
+        X_tfidf = self.tfidf.transform([url]).toarray().astype(np.float32)
+
+        X_raw = np.hstack([X_lex, X_tfidf]).astype(np.float32)
+        X_scaled = self.scaler.transform(X_raw).astype(np.float32)
+
+        X_final = self.reducer.transform(X_scaled) if self.reducer is not None else X_scaled
+
+        probs = self.model.predict_proba(X_final)[0]
+        classes = self.label_encoder.classes_.tolist()
+        class_probs = {cls: round(float(p) * 100.0, 2) for cls, p in zip(classes, probs)}
+
+        best_idx = int(np.argmax(probs))
+        predicted_class = classes[best_idx]
+        confidence = round(float(probs[best_idx]) * 100.0, 2)
+
+        benign_prob = float(probs[classes.index("benign")]) if "benign" in classes else 0.0
+        risk_score = round((1.0 - benign_prob) * 100.0, 2)
+        is_safe = predicted_class == "benign"
+
+        if is_safe and risk_score < 35.0:
+            risk_level = "Güvenli"
+        elif risk_score < 65.0:
+            risk_level = "Şüpheli"
+        else:
+            risk_level = "Yüksek Risk"
+
+        if not is_safe and not risk_factors:
+            risk_factors.append(
+                f"URL karakter dizilimi (TF-IDF n-gram örüntüsü) '{predicted_class}' sınıfı ile yüksek benzerlik gösteriyor."
+            )
+
+        latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        return {
+            "url": url,
+            "predicted_class": predicted_class,
+            "is_safe": is_safe,
+            "risk_level": risk_level,
+            "risk_score": risk_score,
+            "confidence": confidence,
+            "class_probabilities": class_probs,
+            "risk_factors": risk_factors,
+            "url_summary": url_summary,
+            "latency_ms": latency_ms,
+            "model_name": self.metadata.get("model_name", "XGBoost"),
+            "reduction_method": self.metadata.get("reduction_method", "Original"),
+            "served_by": SERVER_NODE,
+        }
+
+
+url_model_service = UrlModelService()
