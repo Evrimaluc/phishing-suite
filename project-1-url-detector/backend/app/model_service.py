@@ -10,7 +10,15 @@ from app.config import ARTIFACTS_DIR, SERVER_NODE
 if str(ARTIFACTS_DIR) not in sys.path:
     sys.path.insert(0, str(ARTIFACTS_DIR))
 
-from feature_extractor import extract_single_url_features  # noqa: E402
+from feature_extractor import canonicalize_url, extract_single_url_features  # noqa: E402
+
+# Siber güvenlik etki şiddetine göre sınıf risk ağırlıkları
+CLASS_SEVERITY_WEIGHTS: Dict[str, float] = {
+    "benign": 0.00,
+    "defacement": 0.70,
+    "phishing": 0.90,
+    "malware": 1.00,
+}
 
 
 class UrlModelService:
@@ -54,11 +62,13 @@ class UrlModelService:
 
         t0 = time.perf_counter()
         url = raw_url.strip()
+        canonical = canonicalize_url(url)
 
+        # Lexical özellikler ve TF-IDF, eğitimle birebir aynı kanonik URL üzerinden hesaplanır
         lex_features, risk_factors, url_summary = extract_single_url_features(url)
         X_lex = np.asarray([lex_features], dtype=np.float32)
 
-        X_tfidf = self.tfidf.transform([url]).toarray().astype(np.float32)
+        X_tfidf = self.tfidf.transform([canonical]).toarray().astype(np.float32)
 
         X_raw = np.hstack([X_lex, X_tfidf]).astype(np.float32)
         X_scaled = self.scaler.transform(X_raw).astype(np.float32)
@@ -73,13 +83,17 @@ class UrlModelService:
         predicted_class = classes[best_idx]
         confidence = round(float(probs[best_idx]) * 100.0, 2)
 
-        benign_prob = float(probs[classes.index("benign")]) if "benign" in classes else 0.0
-        risk_score = round((1.0 - benign_prob) * 100.0, 2)
+        # Şiddet ağırlıklı beklenen risk skoru: 100 * sum(w_c * P(c))
+        weighted_risk = sum(
+            CLASS_SEVERITY_WEIGHTS.get(cls, 0.85) * float(p)
+            for cls, p in zip(classes, probs)
+        )
+        risk_score = round(min(100.0, max(0.0, weighted_risk * 100.0)), 2)
         is_safe = predicted_class == "benign"
 
-        if is_safe and risk_score < 35.0:
+        if is_safe and risk_score < 30.0:
             risk_level = "Güvenli"
-        elif risk_score < 65.0:
+        elif risk_score < 60.0:
             risk_level = "Şüpheli"
         else:
             risk_level = "Yüksek Risk"
