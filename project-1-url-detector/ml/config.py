@@ -6,6 +6,7 @@ PROJECT_ROOT = ML_DIR.parent
 DATA_PATH = ML_DIR / "malicious_phish.csv"
 
 OUTPUTS_DIR = ML_DIR / "outputs"
+OUTPUT_DIR = OUTPUTS_DIR  # prepare_dataset.py ile tam uyumluluk
 PREPROCESSED_DIR = OUTPUTS_DIR / "preprocessed"
 EDA_PLOTS_DIR = OUTPUTS_DIR / "eda_and_reduction_plots"
 MODELS_OUTPUT_DIR = OUTPUTS_DIR / "models"
@@ -17,9 +18,9 @@ BACKEND_ARTIFACTS_DIR = PROJECT_ROOT / "backend" / "artifacts"
 
 # Deney Hiperparametreleri
 RANDOM_STATE = 42
-SAMPLES_PER_CLASS = 5000      # 4 sınıf x 5000 = 20.000 dengeli örnek (hızlı ve yüksek doğruluklu)
+SAMPLES_PER_CLASS = 10000     # 4 sınıf x 10.000 = 40.000 dengeli örnek (32.000 train / 8.000 test)
 TEST_SIZE = 0.20              # %80 Eğitim / %20 Test
-TFIDF_MAX_FEATURES = 500      # 500 TF-IDF + 25 Lexical = 525 boyut
+TFIDF_MAX_FEATURES = 500      # 500 TF-IDF + 30 Lexical = 530 boyut
 
 # Boyut İndirgeme Bileşen Sayıları
 PCA_COMPONENTS = 64

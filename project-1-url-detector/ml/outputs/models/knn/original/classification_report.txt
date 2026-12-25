@@ -1,13 +1,13 @@
 Model: K-Nearest Neighbour (KNN) | Veri Temsili: Original
-MCC: 0.8286 | Cohen's Kappa: 0.8283 | ROC-AUC: 0.9658
+MCC: 0.7240 | Cohen's Kappa: 0.7237 | ROC-AUC: 0.9332
 =================================================================
               precision    recall  f1-score   support
 
-      benign     0.8590    0.8100    0.8338      1000
-  defacement     0.9074    0.9510    0.9287      1000
-     malware     0.9450    0.9110    0.9277      1000
-    phishing     0.7780    0.8130    0.7951      1000
+      benign     0.6940    0.6555    0.6742      2000
+  defacement     0.8714    0.8845    0.8779      2000
+     malware     0.9475    0.9110    0.9289      2000
+    phishing     0.6673    0.7200    0.6926      2000
 
-    accuracy                         0.8712      4000
-   macro avg     0.8724    0.8713    0.8713      4000
-weighted avg     0.8724    0.8712    0.8713      4000
+    accuracy                         0.7927      8000
+   macro avg     0.7951    0.7928    0.7934      8000
+weighted avg     0.7951    0.7927    0.7934      8000

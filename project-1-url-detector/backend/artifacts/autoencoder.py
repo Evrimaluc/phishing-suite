@@ -14,14 +14,16 @@ class BottleneckAutoencoder(BaseEstimator, TransformerMixin):
         self,
         hidden_dim: int = 256,
         latent_dim: int = 64,
-        max_iter: int = 35,
-        batch_size: int = 256,
+        max_iter: int = 250,
+        batch_size: int = 512,
+        tol: float = 1e-3,
         random_state: int = 42,
     ):
         self.hidden_dim = hidden_dim
         self.latent_dim = latent_dim
         self.max_iter = max_iter
         self.batch_size = batch_size
+        self.tol = tol
         self.random_state = random_state
 
     def fit(self, X, y=None):
@@ -34,8 +36,9 @@ class BottleneckAutoencoder(BaseEstimator, TransformerMixin):
             batch_size=self.batch_size,
             learning_rate_init=1e-3,
             max_iter=self.max_iter,
+            tol=self.tol,
             early_stopping=True,
-            n_iter_no_change=5,
+            n_iter_no_change=8,
             random_state=self.random_state,
             verbose=False,
         )
@@ -45,9 +48,7 @@ class BottleneckAutoencoder(BaseEstimator, TransformerMixin):
 
     def transform(self, X):
         X = np.asarray(X, dtype=np.float32)
-        # Encoder Katman 1: Input -> hidden_dim (ReLU)
         h1 = np.maximum(0.0, X @ self.model_.coefs_[0] + self.model_.intercepts_[0])
-        # Encoder Katman 2 (Bottleneck): hidden_dim -> latent_dim (ReLU)
         latent = np.maximum(0.0, h1 @ self.model_.coefs_[1] + self.model_.intercepts_[1])
         return latent.astype(np.float32)
 

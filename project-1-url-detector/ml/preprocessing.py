@@ -1,5 +1,6 @@
 import json
 import time
+from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
@@ -16,14 +17,17 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.manifold import TSNE, LocallyLinearEmbedding
 
 import config
-from feature_extractor import extract_lexical_matrix, LEXICAL_FEATURE_NAMES
+from feature_extractor import (
+    extract_lexical_matrix,
+    LEXICAL_FEATURE_NAMES,
+)
 from autoencoder import BottleneckAutoencoder
 
 
 def _plot_class_distribution(df_raw: pd.DataFrame, df_sampled: pd.DataFrame):
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     sns.countplot(data=df_raw, x="type", order=sorted(df_raw["type"].unique()), ax=axes[0], palette="viridis", hue="type", legend=False)
-    axes[0].set_title(f"Ham Veri Seti Sınıf Dağılımı (n={len(df_raw):,})")
+    axes[0].set_title(f"Birleştirilmiş Temiz Havuz Dağılımı (n={len(df_raw):,})")
     axes[0].set_xlabel("Sınıf")
     axes[0].set_ylabel("Örnek Sayısı")
 
@@ -80,36 +84,83 @@ def _plot_2d_embedding(X_2d, y_labels, class_names, title: str, filename: str):
     plt.close()
 
 
+def _sample_benign_balanced(group: pd.DataFrame, n_take: int, target_bare_ratio: float, seed: int) -> pd.DataFrame:
+    """
+    Benign örneklemesini phishing'in doğal kök alan adı oranına (~%25) eşitler:
+    - ~%75 yollu benign URL (malicious_phish.csv)
+    - ~%25 yolsuz kök alan adı (Tranco .tr + Tranco Global + orijinal benign bare)
+    """
+    n_bare_target = int(round(n_take * target_bare_ratio))
+
+    path_grp = group[~group["is_bare_domain"]]
+    tranco_tr_grp = group[(group["is_bare_domain"]) & (group["source"] == "tranco_tr")]
+    tranco_gl_grp = group[(group["is_bare_domain"]) & (group["source"] == "tranco_global")]
+    orig_bare_grp = group[(group["is_bare_domain"]) & (group["source"] == "malicious_phish")]
+
+    parts = []
+    # Yolsuz kök alan adı dağılımı: %25 Tranco .tr, %55 Tranco Global, %20 orijinal bare
+    n_tr = min(len(tranco_tr_grp), int(round(n_bare_target * 0.25)))
+    n_gl = min(len(tranco_gl_grp), int(round(n_bare_target * 0.55)))
+    n_ob = min(len(orig_bare_grp), n_bare_target - n_tr - n_gl)
+
+    if n_tr > 0:
+        parts.append(tranco_tr_grp.sample(n=n_tr, random_state=seed))
+    if n_gl > 0:
+        parts.append(tranco_gl_grp.sample(n=n_gl, random_state=seed))
+    if n_ob > 0:
+        parts.append(orig_bare_grp.sample(n=n_ob, random_state=seed))
+
+    bare_taken = sum(len(p) for p in parts)
+    n_path_actual = min(len(path_grp), n_take - bare_taken)
+    if n_path_actual > 0:
+        parts.append(path_grp.sample(n=n_path_actual, random_state=seed))
+
+    sampled = pd.concat(parts, ignore_index=True)
+    print(
+        f"  -> benign katmanlı dengeleme (n={len(sampled):,}): "
+        f"{n_path_actual:,} yollu (%{n_path_actual/len(sampled)*100:.1f}) + "
+        f"{bare_taken:,} kök alan adı [Tranco .tr={n_tr:,}, Tranco Global={n_gl:,}, Orijinal={n_ob:,}]"
+    )
+    return sampled
+
+
 def run_preprocessing():
     config.ensure_directories()
     print("=" * 70)
-    print("[ÖN İŞLEME] Veri seti yükleniyor ve temizleniyor...")
+    print("[ÖN İŞLEME] Birleştirilmiş temiz veri seti (curated + Tranco) yükleniyor...")
     print("=" * 70)
 
-    if not config.DATA_PATH.exists():
-        raise FileNotFoundError(f"Veri seti bulunamadı: {config.DATA_PATH}")
+    curated_path = Path(config.DATA_PATH).resolve().parent / "curated_phish_dataset.csv"
+    if not curated_path.exists():
+        raise FileNotFoundError(
+            f"Birleştirilmiş veri seti bulunamadı: {curated_path}\n"
+            "Önce 'python prepare_dataset.py' komutunu çalıştırın."
+        )
 
-    df = pd.read_csv(config.DATA_PATH)
-    df.columns = [c.strip().lower() for c in df.columns]
-
-    # Sütun adlarını normalize et
-    if "url" not in df.columns or "type" not in df.columns:
-        raise ValueError(f"Beklenen 'url' ve 'type' sütunları yok. Bulunan: {df.columns.tolist()}")
-
-    raw_count = len(df)
-    df = df.dropna(subset=["url", "type"]).copy()
+    df = pd.read_csv(curated_path)
     df["url"] = df["url"].astype(str).str.strip()
+    df["canonical_url"] = df["canonical_url"].astype(str).str.strip()
     df["type"] = df["type"].astype(str).str.strip().str.lower()
-    df = df[df["url"].str.len() > 0]
-    df = df.drop_duplicates(subset=["url"]).reset_index(drop=True)
-    clean_count = len(df)
-    print(f"Ham satır: {raw_count:,} | Temiz & tekil satır: {clean_count:,}")
+    df["source"] = df["source"].astype(str).str.strip()
+    df["is_bare_domain"] = df["is_bare_domain"].astype(bool)
 
-    # Dengeli Stratified Örnekleme
+    clean_count = len(df)
+    print(f"Curated veri havuzu: {clean_count:,} benzersiz kanonik kayıt")
+
+    phishing_df = df[df["type"] == "phishing"]
+    phishing_bare_ratio = float(phishing_df["is_bare_domain"].mean()) if len(phishing_df) > 0 else 0.25
+    target_benign_bare_ratio = round(min(max(phishing_bare_ratio, 0.22), 0.26), 4)
+
     sampled_parts = []
     for cls_name, group in df.groupby("type"):
         n_take = min(len(group), config.SAMPLES_PER_CLASS)
-        sampled_parts.append(group.sample(n=n_take, random_state=config.RANDOM_STATE))
+        if cls_name == "benign":
+            sampled_parts.append(
+                _sample_benign_balanced(group, n_take, target_benign_bare_ratio, config.RANDOM_STATE)
+            )
+        else:
+            sampled_parts.append(group.sample(n=n_take, random_state=config.RANDOM_STATE))
+
     df_sampled = pd.concat(sampled_parts, ignore_index=True)
     df_sampled = df_sampled.sample(frac=1.0, random_state=config.RANDOM_STATE).reset_index(drop=True)
     print(f"Örneklenen toplam kayıt: {len(df_sampled):,}")
@@ -117,55 +168,56 @@ def run_preprocessing():
 
     _plot_class_distribution(df, df_sampled)
 
-    # Etiket kodlama
     label_encoder = LabelEncoder()
     y = label_encoder.fit_transform(df_sampled["type"].values)
     class_names = label_encoder.classes_.tolist()
     n_classes = len(class_names)
 
     # ÖNCE Train / Test ayrımı (Data Leakage önleme)
-    urls_train, urls_test, y_train, y_test = train_test_split(
+    raw_train, raw_test, canon_train, canon_test, bare_train, bare_test, y_train, y_test = train_test_split(
         df_sampled["url"].values,
+        df_sampled["canonical_url"].values,
+        df_sampled["is_bare_domain"].values,
         y,
         test_size=config.TEST_SIZE,
         stratify=y,
         random_state=config.RANDOM_STATE,
     )
-    print(f"Train boyutu: {len(urls_train):,} | Test boyutu: {len(urls_test):,}")
+    print(f"Train boyutu: {len(raw_train):,} | Test boyutu: {len(raw_test):,}")
 
-    # 1) Lexical Öznitelikler (25 adet)
-    print("[ÖN İŞLEME] 25 Lexical URL özniteliği çıkarılıyor...")
+    # 1) Lexical Öznitelikler (30 adet)
+    print(f"[ÖN İŞLEME] {len(LEXICAL_FEATURE_NAMES)} Lexical URL özniteliği çıkarılıyor...")
     t0 = time.perf_counter()
-    X_lex_train = extract_lexical_matrix(urls_train)
-    X_lex_test = extract_lexical_matrix(urls_test)
+    X_lex_train = extract_lexical_matrix(raw_train)
+    X_lex_test = extract_lexical_matrix(raw_test)
     print(f"Lexical çıkarım tamamlandı ({time.perf_counter() - t0:.2f} sn)")
 
-    # 2) Karakter N-gram TF-IDF (500 boyut - sadece train'de fit!)
-    print(f"[ÖN İŞLEME] TF-IDF (char_wb 3-5, max_features={config.TFIDF_MAX_FEATURES}) hesaplanıyor...")
+    # 2) Karakter N-gram TF-IDF (500 boyut — gürültülü nadir n-gramlar min_df=5 ile elenir)
+    print(f"[ÖN İŞLEME] Kanonik TF-IDF (char_wb 3-5, max_features={config.TFIDF_MAX_FEATURES}, min_df=5) hesaplanıyor...")
     t0 = time.perf_counter()
     tfidf = TfidfVectorizer(
         analyzer="char_wb",
         ngram_range=(3, 5),
         max_features=config.TFIDF_MAX_FEATURES,
+        min_df=5,
+        max_df=0.90,
         sublinear_tf=True,
         dtype=np.float32,
     )
-    X_tfidf_train = tfidf.fit_transform(urls_train).toarray().astype(np.float32)
-    X_tfidf_test = tfidf.transform(urls_test).toarray().astype(np.float32)
+    X_tfidf_train = tfidf.fit_transform(canon_train).toarray().astype(np.float32)
+    X_tfidf_test = tfidf.transform(canon_test).toarray().astype(np.float32)
     print(f"TF-IDF tamamlandı ({time.perf_counter() - t0:.2f} sn)")
 
-    # Birleştirme: 25 + 500 = 525 boyut
+    # Birleştirme: 30 + 500 = 530 boyut
     X_train_raw = np.hstack([X_lex_train, X_tfidf_train]).astype(np.float32)
     X_test_raw = np.hstack([X_lex_test, X_tfidf_test]).astype(np.float32)
     total_features = X_train_raw.shape[1]
     print(f"Toplam Orijinal Öznitelik Boyutu: {total_features}")
 
-    # Ölçekleme (sadece train'de fit!)
     scaler = StandardScaler()
     X_train_orig = scaler.fit_transform(X_train_raw).astype(np.float32)
     X_test_orig = scaler.transform(X_test_raw).astype(np.float32)
 
-    # Boyut İndirgeme Süre & İstatistik Kaydı
     reduction_stats = {
         "Original": {
             "n_features": int(total_features),
@@ -216,7 +268,7 @@ def run_preprocessing():
     }
     print(f"  -> FastICA tamamlandı ({ica_time:.2f} sn)")
 
-    # 5) LDA (maksimum C - 1 bileşen = 3)
+    # 5) LDA
     lda_components = min(n_classes - 1, total_features)
     print(f"[BOYUT İNDİRGEME] LDA ({lda_components} bileşen) uygulanıyor...")
     t0 = time.perf_counter()
@@ -233,13 +285,13 @@ def run_preprocessing():
     }
     print(f"  -> LDA tamamlandı ({lda_time:.2f} sn)")
 
-    # 6) Autoencoder (525 -> 256 -> 64 -> 256 -> 525)
+    # 6) Autoencoder
     print(f"[BOYUT İNDİRGEME] Autoencoder ({config.AUTOENCODER_LATENT_DIM} latent boyut) eğitiliyor...")
     t0 = time.perf_counter()
     ae = BottleneckAutoencoder(
         hidden_dim=256,
         latent_dim=config.AUTOENCODER_LATENT_DIM,
-        max_iter=100,
+        max_iter=150,
         batch_size=256,
         random_state=config.RANDOM_STATE,
     )
@@ -259,7 +311,7 @@ def run_preprocessing():
     }
     print(f"  -> Autoencoder tamamlandı ({ae_time:.2f} sn) | Test MSE: {ae_test_mse:.4f}")
 
-    # 7) Görselleştirme için t-SNE ve LLE (Test setinden stratified alt örneklem)
+    # 7) Görselleştirme için t-SNE, LLE ve LDA 2B
     print(f"[GÖRSELLEŞTİRME] t-SNE ve LLE 2B ayrışma grafikleri çiziliyor (n={config.MANIFOLD_VIZ_SAMPLES})...")
     viz_n = min(config.MANIFOLD_VIZ_SAMPLES, len(X_test_pca))
     _, X_viz, _, y_viz = train_test_split(
@@ -282,7 +334,6 @@ def run_preprocessing():
         "05_lle_2d_visualization.png",
     )
 
-    # LDA ilk 2 bileşenini de 2B görselleştirme olarak kaydet
     if X_test_lda.shape[1] >= 2:
         _plot_2d_embedding(
             X_test_lda, y_test, class_names,
@@ -290,7 +341,7 @@ def run_preprocessing():
             "06_lda_2d_visualization.png",
         )
 
-    # Tüm ön işleme nesnelerini ve veri matrislerini diske kaydet
+    # Diske kaydet
     print("[ÖN İŞLEME] Nesneler ve veri matrisleri kaydediliyor...")
     joblib.dump(tfidf, config.PREPROCESSED_DIR / "tfidf.joblib")
     joblib.dump(scaler, config.PREPROCESSED_DIR / "scaler.joblib")
@@ -300,17 +351,21 @@ def run_preprocessing():
 
     np.save(config.PREPROCESSED_DIR / "y_train.npy", y_train)
     np.save(config.PREPROCESSED_DIR / "y_test.npy", y_test)
+    np.save(config.PREPROCESSED_DIR / "bare_test.npy", bare_test)
     for name, (x_tr, x_te) in datasets.items():
         np.save(config.PREPROCESSED_DIR / f"X_train_{name.lower()}.npy", x_tr)
         np.save(config.PREPROCESSED_DIR / f"X_test_{name.lower()}.npy", x_te)
 
     summary_meta = {
-        "raw_rows": raw_count,
-        "clean_unique_rows": clean_count,
+        "dataset_sources": ["malicious_phish.csv", "Tranco Top 1M"],
+        "curated_pool_rows": clean_count,
+        "benign_bare_domain_ratio_matched_to_phishing": target_benign_bare_ratio,
         "sampled_rows": len(df_sampled),
-        "train_rows": len(urls_train),
-        "test_rows": len(urls_test),
+        "train_rows": len(raw_train),
+        "test_rows": len(raw_test),
         "classes": class_names,
+        "protocol_and_www_normalized": True,
+        "lexical_feature_names": LEXICAL_FEATURE_NAMES,
         "lexical_feature_count": len(LEXICAL_FEATURE_NAMES),
         "tfidf_feature_count": int(X_tfidf_train.shape[1]),
         "total_original_features": int(total_features),

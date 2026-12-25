@@ -5,11 +5,24 @@ from urllib.parse import urlparse
 import numpy as np
 
 
-SUSPICIOUS_KEYWORDS = [
+HOST_SUSPICIOUS_KEYWORDS = [
     "login", "signin", "verify", "account", "update", "secure", "banking",
-    "bank", "confirm", "paypal", "ebay", "amazon", "apple", "microsoft",
-    "support", "service", "password", "credential", "wallet", "bonus",
-    "free", "admin", "webscr", "cmd", "wp-content", "wp-includes"
+    "bank", "confirm", "support", "service", "password", "credential",
+    "wallet", "bonus", "free", "admin", "auth", "billing", "recover",
+    "unlock", "validate", "security", "portal", "client", "webscr"
+]
+
+PATH_SUSPICIOUS_KEYWORDS = [
+    "login", "signin", "verify", "account", "update", "confirm", "webscr",
+    "cmd", "admin", "wp-content", "wp-includes", "wp-admin", "password",
+    "credential", "wallet", ".exe", ".apk", ".zip", ".scr", "shell", "php"
+]
+
+TARGET_BRANDS = [
+    "paypal", "apple", "microsoft", "amazon", "ebay", "google", "facebook",
+    "instagram", "netflix", "dropbox", "adobe", "linkedin", "yahoo", "icloud",
+    "office365", "wellsfargo", "chase", "citibank", "hsbc", "steam",
+    "whatsapp", "binance", "dhl", "fedex"
 ]
 
 SHORTENER_DOMAINS = {
@@ -17,19 +30,34 @@ SHORTENER_DOMAINS = {
     "buff.ly", "adf.ly", "bit.do", "mcaf.ee", "su.pr", "tiny.cc"
 }
 
+MULTI_PART_TLDS = {
+    "gov.tr", "edu.tr", "com.tr", "org.tr", "net.tr", "bel.tr", "k12.tr", "av.tr", "pol.tr",
+    "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "org.au", "gov.au", "edu.au",
+    "com.br", "org.br", "gov.br", "co.jp", "ne.jp", "or.jp", "co.in", "com.cn",
+    "com.mx", "com.sg", "com.tw", "co.kr", "co.za", "co.nz", "com.ar", "com.ua"
+}
+
+# Resmi belge/doğrulama gerektiren kısıtlı kurumsal uzantılar
+RESTRICTED_TLDS = {
+    "gov", "edu", "mil",
+    "gov.tr", "edu.tr", "bel.tr", "k12.tr", "pol.tr", "tsk.tr",
+    "gov.uk", "ac.uk", "gov.au", "edu.au", "gov.br", "gov.in", "edu.cn"
+}
+
 IPV4_PATTERN = re.compile(r"(\d{1,3}\.){3}\d{1,3}")
 PROTO_PATTERN = re.compile(r"^(?:https?|ftp)://", re.IGNORECASE)
 WWW_PATTERN = re.compile(r"^www\.", re.IGNORECASE)
 
-# 25 adet protokolden ve 'www.' yanlılığından arındırılmış lexical öznitelik
+# 30 adet protokolsüz, www.-bağımsız ve host/path ayrıştırılmış lexical öznitelik
 LEXICAL_FEATURE_NAMES = [
     "url_length", "hostname_length", "path_length", "query_length",
-    "count_dot", "count_hyphen", "count_underscore", "count_slash",
-    "count_question", "count_equal", "count_at", "count_ampersand",
-    "count_percent", "count_digits", "digit_ratio", "letter_ratio",
-    "uppercase_ratio", "special_char_ratio", "shannon_entropy",
-    "has_ip_address", "host_digit_ratio", "subdomain_count", "is_shortened",
-    "suspicious_keyword_count", "tld_length"
+    "host_dot_count", "path_dot_count", "host_hyphen_count", "path_hyphen_count",
+    "count_underscore", "count_slash", "count_question", "count_equal",
+    "count_at", "count_ampersand", "count_percent", "digit_ratio",
+    "host_digit_ratio", "letter_ratio", "uppercase_ratio", "special_char_ratio",
+    "shannon_entropy", "host_entropy", "has_ip_address", "subdomain_count",
+    "tld_length", "is_shortened", "is_restricted_tld",
+    "host_suspicious_kw_count", "path_suspicious_kw_count", "brand_impersonation"
 ]
 
 
@@ -42,11 +70,6 @@ def shannon_entropy(text: str) -> float:
 
 
 def canonicalize_url_with_case(raw_url: str) -> tuple[str, str]:
-    """
-    Veri setindeki protokol (http/https/ftp) ve 'www.' toplama yanlılığını gidermek için
-    URL'yi kanonik forma çevirir.
-    Dönüş: (küçük_harf_kanonik_url, büyük_küçük_harf_korunmuş_kanonik_url)
-    """
     cleaned = str(raw_url).strip()
     cleaned = PROTO_PATTERN.sub("", cleaned)
     cleaned = WWW_PATTERN.sub("", cleaned)
@@ -55,7 +78,6 @@ def canonicalize_url_with_case(raw_url: str) -> tuple[str, str]:
 
 
 def canonicalize_url(raw_url: str) -> str:
-    """TF-IDF ve tekilleştirme için küçük harfli kanonik URL döndürür."""
     return canonicalize_url_with_case(raw_url)[0]
 
 
@@ -66,9 +88,33 @@ def _safe_parse(canonical_lower: str):
         return urlparse("http://invalid-url")
 
 
+def extract_hostname(raw_url: str) -> str:
+    canonical_lower = canonicalize_url(raw_url)
+    parsed = _safe_parse(canonical_lower)
+    return WWW_PATTERN.sub("", (parsed.hostname or "").lower())
+
+
+def _split_domain_parts(hostname: str) -> tuple[str, str, int]:
+    parts = [p for p in hostname.split(".") if p]
+    if len(parts) < 2:
+        return (parts[0] if parts else ""), "", 0
+
+    last_two = f"{parts[-2]}.{parts[-1]}"
+    if len(parts) >= 3 and last_two in MULTI_PART_TLDS:
+        tld = last_two
+        sld = parts[-3]
+        subdomain_count = max(len(parts) - 3, 0)
+    else:
+        tld = parts[-1]
+        sld = parts[-2]
+        subdomain_count = max(len(parts) - 2, 0)
+
+    return sld, tld, subdomain_count
+
+
 def extract_single_url_features(raw_url: str) -> tuple[list[float], list[str], dict]:
     """
-    Tek bir URL'den 25 sayısal lexical öznitelik (protokol ve www. önyargısız),
+    Tek bir URL'den 30 sayısal lexical öznitelik (protokol/www. önyargısız, host/path ayrı),
     okunabilir risk faktörleri ve arayüz özet sözlüğü çıkarır.
     """
     raw_str = str(raw_url).strip()
@@ -78,22 +124,23 @@ def extract_single_url_features(raw_url: str) -> tuple[list[float], list[str], d
     has_https_ui = raw_lower.startswith("https://")
     explicit_http_ui = raw_lower.startswith("http://")
 
-    # Tüm ML öznitelikleri protokolden ve www.'den arındırılmış kanonik URL üzerinden hesaplanır
     canonical_lower, canonical_case = canonicalize_url_with_case(raw_str)
     parsed = _safe_parse(canonical_lower)
 
-    hostname = (parsed.hostname or "").lower()
-    hostname = WWW_PATTERN.sub("", hostname)
+    hostname = WWW_PATTERN.sub("", (parsed.hostname or "").lower())
     path = (parsed.path or "").rstrip("/")
     query = parsed.query or ""
+    path_and_query = f"{path}?{query}" if query else path
 
     url_len = len(canonical_lower)
     host_len = len(hostname)
     path_len = len(path)
     query_len = len(query)
 
-    count_dot = canonical_lower.count(".")
-    count_hyphen = canonical_lower.count("-")
+    host_dot_count = hostname.count(".")
+    path_dot_count = path_and_query.count(".")
+    host_hyphen_count = hostname.count("-")
+    path_hyphen_count = path_and_query.count("-")
     count_underscore = canonical_lower.count("_")
     count_slash = canonical_lower.count("/")
     count_question = canonical_lower.count("?")
@@ -113,33 +160,54 @@ def extract_single_url_features(raw_url: str) -> tuple[list[float], list[str], d
     uppercase_ratio = count_upper / safe_len
     special_ratio = count_special / safe_len
     entropy = shannon_entropy(canonical_lower)
+    host_ent = shannon_entropy(hostname)
 
     has_ip = 1.0 if IPV4_PATTERN.search(hostname) else 0.0
     host_digits = sum(ch.isdigit() for ch in hostname)
     host_digit_ratio = host_digits / max(host_len, 1)
 
-    host_parts = [p for p in hostname.split(".") if p]
-    subdomain_count = max(len(host_parts) - 2, 0)
-    tld_length = len(host_parts[-1]) if host_parts else 0
-    is_shortened = 1.0 if hostname in SHORTENER_DOMAINS else 0.0
+    if has_ip == 1.0:
+        sld, tld, subdomain_count = hostname, "", 0
+    else:
+        sld, tld, subdomain_count = _split_domain_parts(hostname)
 
-    found_keywords = [kw for kw in SUSPICIOUS_KEYWORDS if kw in canonical_lower]
-    suspicious_kw_count = float(len(found_keywords))
+    tld_length = len(tld)
+    is_shortened = 1.0 if hostname in SHORTENER_DOMAINS else 0.0
+    is_restricted_tld = 1.0 if tld in RESTRICTED_TLDS else 0.0
+
+    host_keywords = [kw for kw in HOST_SUSPICIOUS_KEYWORDS if kw in hostname]
+    path_keywords = [kw for kw in PATH_SUSPICIOUS_KEYWORDS if kw in path_and_query]
+    impersonated_brands = [
+        b for b in TARGET_BRANDS if (b in hostname and sld != b)
+    ]
+    brand_impersonation = 1.0 if impersonated_brands else 0.0
 
     features = [
         float(url_len), float(host_len), float(path_len), float(query_len),
-        float(count_dot), float(count_hyphen), float(count_underscore), float(count_slash),
-        float(count_question), float(count_equal), float(count_at), float(count_ampersand),
-        float(count_percent), float(count_digits), float(digit_ratio), float(letter_ratio),
-        float(uppercase_ratio), float(special_ratio), float(entropy),
-        has_ip, float(host_digit_ratio), float(subdomain_count), is_shortened,
-        suspicious_kw_count, float(tld_length)
+        float(host_dot_count), float(path_dot_count), float(host_hyphen_count), float(path_hyphen_count),
+        float(count_underscore), float(count_slash), float(count_question), float(count_equal),
+        float(count_at), float(count_ampersand), float(count_percent), float(digit_ratio),
+        float(host_digit_ratio), float(letter_ratio), float(uppercase_ratio), float(special_ratio),
+        float(entropy), float(host_ent), has_ip, float(subdomain_count),
+        float(tld_length), is_shortened, is_restricted_tld,
+        float(len(host_keywords)), float(len(path_keywords)), brand_impersonation
     ]
 
-    # Canlı uygulama için insan okunur risk faktörleri
+    all_keywords = list(dict.fromkeys(impersonated_brands + host_keywords + path_keywords))
+
     risk_factors = []
     if has_ip == 1.0:
         risk_factors.append("Alan adı yerine doğrudan IP adresi kullanılıyor.")
+    if impersonated_brands:
+        risk_factors.append(
+            f"Olası marka taklidi: '{', '.join(impersonated_brands)}' ana alan adı dışında geçiyor."
+        )
+    if host_hyphen_count >= 2:
+        risk_factors.append(f"Alan adında şüpheli tire kullanımı ({host_hyphen_count} adet).")
+    if host_keywords:
+        risk_factors.append(f"Alan adında hassas güvenlik kelimeleri: {', '.join(host_keywords[:5])}.")
+    if path_keywords:
+        risk_factors.append(f"URL yolunda şüpheli ifadeler: {', '.join(path_keywords[:5])}.")
     if explicit_http_ui:
         risk_factors.append("Bağlantı şifresiz HTTP protokolü ile başlıyor (bilgilendirme).")
     if url_len > 75:
@@ -154,10 +222,6 @@ def extract_single_url_features(raw_url: str) -> tuple[list[float], list[str], d
         risk_factors.append(f"Alan adında yüksek rakam oranı (%{host_digit_ratio * 100:.0f}) tespit edildi.")
     if entropy >= 4.5:
         risk_factors.append(f"Yüksek karakter entropisi ({entropy:.2f}) — rastgele/karmaşık yapı.")
-    if found_keywords:
-        risk_factors.append(f"Şüpheli anahtar kelimeler: {', '.join(found_keywords[:5])}.")
-    if count_hyphen >= 4:
-        risk_factors.append(f"Alan adı/yolda aşırı tire kullanımı ({count_hyphen} adet).")
 
     summary = {
         "url_length": url_len,
@@ -165,7 +229,7 @@ def extract_single_url_features(raw_url: str) -> tuple[list[float], list[str], d
         "has_https": bool(has_https_ui),
         "shannon_entropy": round(entropy, 3),
         "subdomain_count": subdomain_count,
-        "suspicious_keywords": found_keywords,
+        "suspicious_keywords": all_keywords,
     }
     return features, risk_factors, summary
 

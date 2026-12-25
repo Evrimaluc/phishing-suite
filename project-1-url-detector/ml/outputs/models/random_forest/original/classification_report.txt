@@ -1,13 +1,13 @@
 Model: Random Forest | Veri Temsili: Original
-MCC: 0.9059 | Cohen's Kappa: 0.9057 | ROC-AUC: 0.9899
+MCC: 0.8033 | Cohen's Kappa: 0.8023 | ROC-AUC: 0.9695
 =================================================================
               precision    recall  f1-score   support
 
-      benign     0.9157    0.9450    0.9301      1000
-  defacement     0.9415    0.9820    0.9613      1000
-     malware     0.9797    0.9190    0.9484      1000
-    phishing     0.8825    0.8710    0.8767      1000
+      benign     0.7726    0.7695    0.7710      2000
+  defacement     0.9469    0.9000    0.9228      2000
+     malware     0.9945    0.9070    0.9487      2000
+    phishing     0.7276    0.8305    0.7756      2000
 
-    accuracy                         0.9293      4000
-   macro avg     0.9299    0.9293    0.9291      4000
-weighted avg     0.9299    0.9293    0.9291      4000
+    accuracy                         0.8518      8000
+   macro avg     0.8604    0.8518    0.8546      8000
+weighted avg     0.8604    0.8518    0.8546      8000
