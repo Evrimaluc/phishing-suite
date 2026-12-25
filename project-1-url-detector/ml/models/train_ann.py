@@ -1,0 +1,25 @@
+from sklearn.neural_network import MLPClassifier
+import config
+from evaluation import train_and_evaluate_across_reductions
+
+
+def run():
+    return train_and_evaluate_across_reductions(
+        model_slug="ann",
+        model_display_name="Artificial Neural Network (MLP)",
+        model_factory=lambda: MLPClassifier(
+            hidden_layer_sizes=(128, 64),
+            activation="relu",
+            solver="adam",
+            alpha=1e-4,
+            batch_size=256,
+            max_iter=50,
+            early_stopping=True,
+            n_iter_no_change=5,
+            random_state=config.RANDOM_STATE,
+        ),
+    )
+
+
+if __name__ == "__main__":
+    run()

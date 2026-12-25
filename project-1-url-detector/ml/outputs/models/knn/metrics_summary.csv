@@ -1,0 +1,6 @@
+﻿model_slug,model_name,reduction_method,n_features,reduction_pct,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,mcc,cohen_kappa,roc_auc_macro,train_time_sec,infer_ms_per_sample,model_path
+knn,K-Nearest Neighbour (KNN),Original,525,0.0,0.8712,0.8724,0.8713,0.8713,0.8713,0.8286,0.8283,0.9658,0.0034,0.0555,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\knn\original\model.joblib
+knn,K-Nearest Neighbour (KNN),PCA,64,87.81,0.8782,0.8782,0.8782,0.8781,0.8781,0.8377,0.8377,0.9656,0.0008,0.0115,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\knn\pca\model.joblib
+knn,K-Nearest Neighbour (KNN),ICA,50,90.48,0.8648,0.8643,0.8647,0.8644,0.8644,0.8197,0.8197,0.9625,0.0013,0.0105,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\knn\ica\model.joblib
+knn,K-Nearest Neighbour (KNN),LDA,3,99.43,0.873,0.8734,0.873,0.873,0.873,0.8308,0.8307,0.9611,0.0055,0.008,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\knn\lda\model.joblib
+knn,K-Nearest Neighbour (KNN),Autoencoder,64,87.81,0.847,0.8485,0.847,0.8475,0.8475,0.7961,0.796,0.959,0.001,0.0114,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\knn\autoencoder\model.joblib

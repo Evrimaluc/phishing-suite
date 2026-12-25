@@ -1,0 +1,13 @@
+Model: Artificial Neural Network (MLP) | Veri Temsili: Original
+MCC: 0.8838 | Cohen's Kappa: 0.8837 | ROC-AUC: 0.9853
+=================================================================
+              precision    recall  f1-score   support
+
+      benign     0.8956    0.9010    0.8983      1000
+  defacement     0.9415    0.9810    0.9608      1000
+     malware     0.9563    0.9200    0.9378      1000
+    phishing     0.8576    0.8490    0.8533      1000
+
+    accuracy                         0.9127      4000
+   macro avg     0.9128    0.9127    0.9126      4000
+weighted avg     0.9128    0.9127    0.9126      4000

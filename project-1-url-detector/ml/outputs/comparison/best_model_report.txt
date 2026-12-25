@@ -1,0 +1,27 @@
+PHISHING URL TESPİTİ — KARŞILAŞTIRMA VE EN İYİ MODEL ÖZETİ
+====================================================================
+Toplam Deney Sayısı : 40 (8 Algoritma × 5 Veri Temsili)
+
+1) GENEL EN İYİ MODEL (Deploy Edilecek Model):
+   Algoritma        : XGBoost
+   Veri Temsili     : Original (525 boyut)
+   Accuracy         : 0.9447
+   F1-Macro         : 0.9449
+   MCC              : 0.9265
+   Cohen's Kappa    : 0.9263
+   ROC-AUC (Macro)  : 0.9934
+   Eğitim Süresi    : 12.56 sn
+
+2) EN İYİ BOYUT İNDİRGENMİŞ MODEL:
+   Algoritma        : XGBoost
+   Yöntem           : ICA (50 boyut, %90.48 azaltma)
+   Accuracy         : 0.9110
+   F1-Macro         : 0.9110
+   MCC              : 0.8816
+   Cohen's Kappa    : 0.8813
+   ROC-AUC (Macro)  : 0.9853
+   Eğitim Süresi    : 2.30 sn
+
+Deployment Paketi Konumları:
+   - C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\best_model
+   - C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\backend\artifacts

@@ -1,0 +1,27 @@
+﻿# Python / sanal ortamlar
+venv/
+**/venv/
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Büyük ML çıktıları ve veri dosyaları (gerekirse kendi klasörüne göre daralt)
+**/outputs/preprocessed/
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.h5
+*.onnx
+*.pt
+*.pth
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

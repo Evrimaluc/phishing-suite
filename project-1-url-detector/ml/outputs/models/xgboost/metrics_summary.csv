@@ -1,0 +1,6 @@
+﻿model_slug,model_name,reduction_method,n_features,reduction_pct,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,mcc,cohen_kappa,roc_auc_macro,train_time_sec,infer_ms_per_sample,model_path
+xgboost,XGBoost,Original,525,0.0,0.9447,0.9455,0.9447,0.9449,0.9449,0.9265,0.9263,0.9934,12.5564,0.0012,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\xgboost\original\model.joblib
+xgboost,XGBoost,PCA,64,87.81,0.9065,0.9074,0.9065,0.9066,0.9066,0.8756,0.8753,0.9846,3.0747,0.001,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\xgboost\pca\model.joblib
+xgboost,XGBoost,ICA,50,90.48,0.911,0.912,0.911,0.911,0.911,0.8816,0.8813,0.9853,2.2989,0.0015,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\xgboost\ica\model.joblib
+xgboost,XGBoost,LDA,3,99.43,0.8705,0.8713,0.8705,0.8706,0.8706,0.8275,0.8273,0.9732,0.791,0.0012,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\xgboost\lda\model.joblib
+xgboost,XGBoost,Autoencoder,64,87.81,0.8835,0.886,0.8835,0.8842,0.8842,0.845,0.8447,0.9786,3.5243,0.0012,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\xgboost\autoencoder\model.joblib

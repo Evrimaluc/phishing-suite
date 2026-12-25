@@ -1,0 +1,18 @@
+{
+  "model_slug": "svm",
+  "model_name": "Support Vector Machine (SVM)",
+  "reduction_method": "Autoencoder",
+  "n_features": 64,
+  "reduction_pct": 87.81,
+  "accuracy": 0.8333,
+  "precision_macro": 0.8334,
+  "recall_macro": 0.8333,
+  "f1_macro": 0.833,
+  "f1_weighted": 0.833,
+  "mcc": 0.7779,
+  "cohen_kappa": 0.7777,
+  "roc_auc_macro": 0.9574,
+  "train_time_sec": 0.8349,
+  "infer_ms_per_sample": 0.0013,
+  "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\svm\\autoencoder\\model.joblib"
+}

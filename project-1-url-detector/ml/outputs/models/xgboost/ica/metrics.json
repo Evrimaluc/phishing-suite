@@ -1,0 +1,18 @@
+{
+  "model_slug": "xgboost",
+  "model_name": "XGBoost",
+  "reduction_method": "ICA",
+  "n_features": 50,
+  "reduction_pct": 90.48,
+  "accuracy": 0.911,
+  "precision_macro": 0.912,
+  "recall_macro": 0.911,
+  "f1_macro": 0.911,
+  "f1_weighted": 0.911,
+  "mcc": 0.8816,
+  "cohen_kappa": 0.8813,
+  "roc_auc_macro": 0.9853,
+  "train_time_sec": 2.2989,
+  "infer_ms_per_sample": 0.0015,
+  "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\xgboost\\ica\\model.joblib"
+}

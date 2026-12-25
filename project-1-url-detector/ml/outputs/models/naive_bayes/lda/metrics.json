@@ -1,0 +1,18 @@
+{
+  "model_slug": "naive_bayes",
+  "model_name": "Gaussian Naive Bayes",
+  "reduction_method": "LDA",
+  "n_features": 3,
+  "reduction_pct": 99.43,
+  "accuracy": 0.8585,
+  "precision_macro": 0.8617,
+  "recall_macro": 0.8585,
+  "f1_macro": 0.8595,
+  "f1_weighted": 0.8595,
+  "mcc": 0.8117,
+  "cohen_kappa": 0.8113,
+  "roc_auc_macro": 0.9653,
+  "train_time_sec": 0.0015,
+  "infer_ms_per_sample": 0.0001,
+  "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\naive_bayes\\lda\\model.joblib"
+}

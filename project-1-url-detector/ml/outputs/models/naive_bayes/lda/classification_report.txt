@@ -1,0 +1,13 @@
+Model: Gaussian Naive Bayes | Veri Temsili: LDA
+MCC: 0.8117 | Cohen's Kappa: 0.8113 | ROC-AUC: 0.9653
+=================================================================
+              precision    recall  f1-score   support
+
+      benign     0.8445    0.8470    0.8457      1000
+  defacement     0.9072    0.9290    0.9180      1000
+     malware     0.9487    0.8700    0.9077      1000
+    phishing     0.7462    0.7880    0.7665      1000
+
+    accuracy                         0.8585      4000
+   macro avg     0.8617    0.8585    0.8595      4000
+weighted avg     0.8617    0.8585    0.8595      4000

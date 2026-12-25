@@ -1,0 +1,27 @@
+{
+  "model_name": "XGBoost",
+  "model_slug": "xgboost",
+  "reduction_method": "Original",
+  "has_reducer": false,
+  "n_features_used": 525,
+  "original_features": 525,
+  "reduction_pct": 0.0,
+  "classes": [
+    "benign",
+    "defacement",
+    "malware",
+    "phishing"
+  ],
+  "metrics": {
+    "accuracy": 0.9447,
+    "precision_macro": 0.9455,
+    "recall_macro": 0.9447,
+    "f1_macro": 0.9449,
+    "f1_weighted": 0.9449,
+    "mcc": 0.9265,
+    "cohen_kappa": 0.9263,
+    "roc_auc_macro": 0.9934,
+    "train_time_sec": 12.5564,
+    "infer_ms_per_sample": 0.0012
+  }
+}

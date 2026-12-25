@@ -1,0 +1,18 @@
+{
+  "model_slug": "ann",
+  "model_name": "Artificial Neural Network (MLP)",
+  "reduction_method": "ICA",
+  "n_features": 50,
+  "reduction_pct": 90.48,
+  "accuracy": 0.8855,
+  "precision_macro": 0.8876,
+  "recall_macro": 0.8855,
+  "f1_macro": 0.8859,
+  "f1_weighted": 0.8859,
+  "mcc": 0.8477,
+  "cohen_kappa": 0.8473,
+  "roc_auc_macro": 0.9794,
+  "train_time_sec": 0.8582,
+  "infer_ms_per_sample": 0.0004,
+  "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\ann\\ica\\model.joblib"
+}

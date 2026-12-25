@@ -1,0 +1,6 @@
+﻿model_slug,model_name,reduction_method,n_features,reduction_pct,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,mcc,cohen_kappa,roc_auc_macro,train_time_sec,infer_ms_per_sample,model_path
+svm,Support Vector Machine (SVM),Original,525,0.0,0.883,0.8838,0.883,0.8828,0.8828,0.8444,0.844,0.9747,188.1656,0.0038,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\svm\original\model.joblib
+svm,Support Vector Machine (SVM),PCA,64,87.81,0.8558,0.8559,0.8558,0.8552,0.8552,0.808,0.8077,0.9654,0.8335,0.0013,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\svm\pca\model.joblib
+svm,Support Vector Machine (SVM),ICA,50,90.48,0.8535,0.853,0.8535,0.8525,0.8525,0.8052,0.8047,0.9648,0.462,0.0012,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\svm\ica\model.joblib
+svm,Support Vector Machine (SVM),LDA,3,99.43,0.8668,0.8677,0.8668,0.8668,0.8668,0.8226,0.8223,0.9678,0.051,0.0007,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\svm\lda\model.joblib
+svm,Support Vector Machine (SVM),Autoencoder,64,87.81,0.8333,0.8334,0.8333,0.833,0.833,0.7779,0.7777,0.9574,0.8349,0.0013,C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\models\svm\autoencoder\model.joblib

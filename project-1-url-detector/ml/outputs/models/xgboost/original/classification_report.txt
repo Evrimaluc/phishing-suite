@@ -1,0 +1,13 @@
+Model: XGBoost | Veri Temsili: Original
+MCC: 0.9265 | Cohen's Kappa: 0.9263 | ROC-AUC: 0.9934
+=================================================================
+              precision    recall  f1-score   support
+
+      benign     0.9404    0.9470    0.9437      1000
+  defacement     0.9657    0.9850    0.9752      1000
+     malware     0.9842    0.9320    0.9574      1000
+    phishing     0.8918    0.9150    0.9033      1000
+
+    accuracy                         0.9447      4000
+   macro avg     0.9455    0.9447    0.9449      4000
+weighted avg     0.9455    0.9447    0.9449      4000
