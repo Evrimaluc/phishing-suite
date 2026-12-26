@@ -11,11 +11,11 @@ export default function Header({ health }) {
             href={APP_LINKS.portalUrl || "#top"}
             className="flex items-center gap-3.5 text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg"
           >
-            <span className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-light-surface-container-low border border-gold-accent/60 shadow-sm overflow-hidden p-1">
+            <span className="shrink-0 inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-transparent border border-gold-accent/60 overflow-hidden p-0">
               <img
                 src="/fish-logo.png"
                 alt="Is It Phishing? logosu"
-                className="w-full h-full object-contain mix-blend-multiply"
+                className="w-full h-full object-contain scale-[1.20] brightness-105 contrast-125 mix-blend-multiply"
               />
             </span>
             <span className="font-headline text-2xl sm:text-3xl font-bold text-light-on-surface tracking-tight leading-none">
