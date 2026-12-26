@@ -99,67 +99,67 @@ export default function App() {
   return (
     <div
       id="top"
-      className="relative min-h-screen flex flex-col justify-between bg-gradient-to-b from-ice-blue via-light-surface via-55% to-gold-mist overflow-x-hidden"
+      className="relative min-h-screen flex flex-col justify-between overflow-x-hidden"
     >
-      {/* Elevated Gold Dust Sprinkle & Sparkles Above Footer */}
-      <svg
-        className="pointer-events-none absolute inset-x-0 bottom-16 w-full h-[460px] sm:h-[580px] text-gold-accent opacity-80 z-0"
-        viewBox="0 0 1280 560"
-        fill="none"
-        preserveAspectRatio="xMidYMax slice"
+      {/* Fixed Viewport Gold Gradient & Sparkles (Matches Homepage Vibrancy) */}
+      <div
         aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-ice-blue via-light-surface via-50% to-gold-mist overflow-hidden"
       >
-        {/* Üst geçiş bandı — kartların yanlarından süzülen toz ve küçük yıldızlar */}
-        <circle cx="52" cy="88" r="2.2" fill="currentColor" opacity="0.45" />
-        <circle cx="118" cy="148" r="2.8" fill="currentColor" opacity="0.55" />
-        <circle cx="195" cy="96" r="1.8" fill="currentColor" opacity="0.4" />
-        <circle cx="1085" cy="108" r="2" fill="currentColor" opacity="0.45" />
-        <circle cx="1164" cy="156" r="2.8" fill="currentColor" opacity="0.6" />
-        <circle cx="1232" cy="82" r="2.2" fill="currentColor" opacity="0.45" />
+        <svg
+          className="absolute inset-x-0 bottom-0 w-full h-[78vh] min-h-[480px] text-gold-accent opacity-85"
+          viewBox="0 0 1280 560"
+          fill="none"
+          preserveAspectRatio="xMidYMax slice"
+        >
+          <circle cx="52" cy="88" r="2.2" fill="currentColor" opacity="0.45" />
+          <circle cx="118" cy="148" r="2.8" fill="currentColor" opacity="0.55" />
+          <circle cx="195" cy="96" r="1.8" fill="currentColor" opacity="0.4" />
+          <circle cx="1085" cy="108" r="2" fill="currentColor" opacity="0.45" />
+          <circle cx="1164" cy="156" r="2.8" fill="currentColor" opacity="0.6" />
+          <circle cx="1232" cy="82" r="2.2" fill="currentColor" opacity="0.45" />
 
-        {/* Orta altın bandı */}
-        <circle cx="78" cy="242" r="3" fill="currentColor" opacity="0.65" />
-        <circle cx="158" cy="296" r="2.2" fill="currentColor" opacity="0.55" />
-        <circle cx="242" cy="230" r="2.5" fill="currentColor" opacity="0.5" />
-        <circle cx="388" cy="284" r="2" fill="currentColor" opacity="0.45" />
-        <circle cx="892" cy="272" r="2.2" fill="currentColor" opacity="0.45" />
-        <circle cx="1032" cy="236" r="2.6" fill="currentColor" opacity="0.55" />
-        <circle cx="1126" cy="294" r="3.2" fill="currentColor" opacity="0.7" />
-        <circle cx="1214" cy="248" r="2.4" fill="currentColor" opacity="0.6" />
+          <circle cx="78" cy="242" r="3" fill="currentColor" opacity="0.65" />
+          <circle cx="158" cy="296" r="2.2" fill="currentColor" opacity="0.55" />
+          <circle cx="242" cy="230" r="2.5" fill="currentColor" opacity="0.5" />
+          <circle cx="388" cy="284" r="2" fill="currentColor" opacity="0.45" />
+          <circle cx="892" cy="272" r="2.2" fill="currentColor" opacity="0.45" />
+          <circle cx="1032" cy="236" r="2.6" fill="currentColor" opacity="0.55" />
+          <circle cx="1126" cy="294" r="3.2" fill="currentColor" opacity="0.7" />
+          <circle cx="1214" cy="248" r="2.4" fill="currentColor" opacity="0.6" />
 
-        {/* Alt yoğun altın tozları */}
-        <circle cx="44" cy="396" r="2.8" fill="currentColor" opacity="0.7" />
-        <circle cx="126" cy="462" r="3.4" fill="currentColor" opacity="0.8" />
-        <circle cx="218" cy="512" r="2.4" fill="currentColor" opacity="0.65" />
-        <circle cx="286" cy="404" r="2.2" fill="currentColor" opacity="0.6" />
-        <circle cx="372" cy="498" r="3.2" fill="currentColor" opacity="0.75" />
-        <circle cx="458" cy="436" r="2" fill="currentColor" opacity="0.55" />
-        <circle cx="546" cy="518" r="2.8" fill="currentColor" opacity="0.75" />
-        <circle cx="628" cy="468" r="2.4" fill="currentColor" opacity="0.65" />
-        <circle cx="724" cy="514" r="3.4" fill="currentColor" opacity="0.8" />
-        <circle cx="816" cy="428" r="2.2" fill="currentColor" opacity="0.6" />
-        <circle cx="904" cy="506" r="2.8" fill="currentColor" opacity="0.75" />
-        <circle cx="996" cy="414" r="2.4" fill="currentColor" opacity="0.65" />
-        <circle cx="1078" cy="484" r="3.4" fill="currentColor" opacity="0.85" />
-        <circle cx="1162" cy="432" r="2.4" fill="currentColor" opacity="0.7" />
-        <circle cx="1238" cy="508" r="3" fill="currentColor" opacity="0.8" />
+          <circle cx="44" cy="396" r="2.8" fill="currentColor" opacity="0.7" />
+          <circle cx="126" cy="462" r="3.4" fill="currentColor" opacity="0.8" />
+          <circle cx="218" cy="512" r="2.4" fill="currentColor" opacity="0.65" />
+          <circle cx="286" cy="404" r="2.2" fill="currentColor" opacity="0.6" />
+          <circle cx="372" cy="498" r="3.2" fill="currentColor" opacity="0.75" />
+          <circle cx="458" cy="436" r="2" fill="currentColor" opacity="0.55" />
+          <circle cx="546" cy="518" r="2.8" fill="currentColor" opacity="0.75" />
+          <circle cx="628" cy="468" r="2.4" fill="currentColor" opacity="0.65" />
+          <circle cx="724" cy="514" r="3.4" fill="currentColor" opacity="0.8" />
+          <circle cx="816" cy="428" r="2.2" fill="currentColor" opacity="0.6" />
+          <circle cx="904" cy="506" r="2.8" fill="currentColor" opacity="0.75" />
+          <circle cx="996" cy="414" r="2.4" fill="currentColor" opacity="0.65" />
+          <circle cx="1078" cy="484" r="3.4" fill="currentColor" opacity="0.85" />
+          <circle cx="1162" cy="432" r="2.4" fill="currentColor" opacity="0.7" />
+          <circle cx="1238" cy="508" r="3" fill="currentColor" opacity="0.8" />
 
-        {/* 4 köşeli altın sparkle yıldızları (üstten alta kademeli dağılım) */}
-        <path d="M68 122 Q68 132 78 132 Q68 132 68 142 Q68 132 58 132 Q68 132 68 122 Z" fill="currentColor" opacity="0.65" />
-        <path d="M1208 106 Q1208 117 1219 117 Q1208 117 1208 128 Q1208 117 1197 117 Q1208 117 1208 106 Z" fill="currentColor" opacity="0.7" />
-        <path d="M138 238 Q138 252 152 252 Q138 252 138 266 Q138 252 124 252 Q138 252 138 238 Z" fill="currentColor" opacity="0.75" />
-        <path d="M1146 210 Q1146 226 1162 226 Q1146 226 1146 242 Q1146 226 1130 226 Q1146 226 1146 210 Z" fill="currentColor" opacity="0.8" />
-        <path d="M212 346 Q212 356 222 356 Q212 356 212 366 Q212 356 202 356 Q212 356 212 346 Z" fill="currentColor" opacity="0.7" />
-        <path d="M1058 332 Q1058 343 1069 343 Q1058 343 1058 354 Q1058 343 1047 343 Q1058 343 1058 332 Z" fill="currentColor" opacity="0.75" />
-        <path d="M84 432 Q84 446 98 446 Q84 446 84 460 Q84 446 70 446 Q84 446 84 432 Z" fill="currentColor" opacity="0.85" />
-        <path d="M312 456 Q312 472 328 472 Q312 472 312 488 Q312 472 296 472 Q312 472 312 456 Z" fill="currentColor" opacity="0.85" />
-        <path d="M492 474 Q492 485 503 485 Q492 485 492 496 Q492 485 481 485 Q492 485 492 474 Z" fill="currentColor" opacity="0.75" />
-        <path d="M652 438 Q652 452 666 452 Q652 452 652 466 Q652 452 638 452 Q652 452 652 438 Z" fill="currentColor" opacity="0.8" />
-        <path d="M824 468 Q824 480 836 480 Q824 480 824 492 Q824 480 812 480 Q824 480 824 468 Z" fill="currentColor" opacity="0.8" />
-        <path d="M972 452 Q972 468 988 468 Q972 468 972 484 Q972 468 956 468 Q972 468 972 452 Z" fill="currentColor" opacity="0.9" />
-        <path d="M1196 444 Q1196 460 1212 460 Q1196 460 1196 476 Q1196 460 1180 460 Q1196 460 1196 444 Z" fill="currentColor" opacity="0.85" />
-      </svg>
-
+          <path d="M68 122 Q68 132 78 132 Q68 132 68 142 Q68 132 58 132 Q68 132 68 122 Z" fill="currentColor" opacity="0.65" />
+          <path d="M1208 106 Q1208 117 1219 117 Q1208 117 1208 128 Q1208 117 1197 117 Q1208 117 1208 106 Z" fill="currentColor" opacity="0.7" />
+          <path d="M138 238 Q138 252 152 252 Q138 252 138 266 Q138 252 124 252 Q138 252 138 238 Z" fill="currentColor" opacity="0.75" />
+          <path d="M1146 210 Q1146 226 1162 226 Q1146 226 1146 242 Q1146 226 1130 226 Q1146 226 1146 210 Z" fill="currentColor" opacity="0.8" />
+          <path d="M212 346 Q212 356 222 356 Q212 356 212 366 Q212 356 202 356 Q212 356 212 346 Z" fill="currentColor" opacity="0.7" />
+          <path d="M1058 332 Q1058 343 1069 343 Q1058 343 1058 354 Q1058 343 1047 343 Q1058 343 1058 332 Z" fill="currentColor" opacity="0.75" />
+          <path d="M84 432 Q84 446 98 446 Q84 446 84 460 Q84 446 70 446 Q84 446 84 432 Z" fill="currentColor" opacity="0.85" />
+          <path d="M312 456 Q312 472 328 472 Q312 472 312 488 Q312 472 296 472 Q312 472 312 456 Z" fill="currentColor" opacity="0.85" />
+          <path d="M492 474 Q492 485 503 485 Q492 485 492 496 Q492 485 481 485 Q492 485 492 474 Z" fill="currentColor" opacity="0.75" />
+          <path d="M652 438 Q652 452 666 452 Q652 452 652 466 Q652 452 638 452 Q652 452 652 438 Z" fill="currentColor" opacity="0.8" />
+          <path d="M824 468 Q824 480 836 480 Q824 480 824 492 Q824 480 812 480 Q824 480 824 468 Z" fill="currentColor" opacity="0.8" />
+          <path d="M972 452 Q972 468 988 468 Q972 468 972 484 Q972 468 956 468 Q972 468 972 452 Z" fill="currentColor" opacity="0.9" />
+          <path d="M1196 444 Q1196 460 1212 460 Q1196 460 1196 476 Q1196 460 1180 460 Q1196 460 1196 444 Z" fill="currentColor" opacity="0.85" />
+        </svg>
+      </div>
+      
       <Header health={health} />
 
       <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-12 flex flex-col gap-gutter-xl">
@@ -189,7 +189,7 @@ export default function App() {
             </p>
           </div>
         </section>
-        
+
         {/* URL Input Card */}
         <section className="bg-light-surface-container-lowest/95 backdrop-blur-sm border border-light-outline-variant border-t-2 border-t-gold-accent/75 rounded-xl p-6 sm:p-8 shadow-md flex flex-col gap-6">
           <div className="flex items-center gap-3 border-b border-gold-accent/35 pb-4">
