@@ -12,32 +12,22 @@ import {
 
 const PRESETS = [
   {
-    label: "Güvenli • google.com",
     url: "https://www.google.com",
-    variant: "safe",
+    description: "Güvenli (Benign) — Doğrulanmış standart web adresi",
   },
   {
-    label: "Oltalama • support.apple.com.account-...",
     url: "https://support.apple.com.account-unlock-id.net/verify",
-    variant: "risk",
+    description: "Oltalama (Phishing) — Alt alan adı üzerinden marka taklidi",
   },
   {
-    label: "Zararlı Yazılım • 192.168.1.45/update.exe",
     url: "http://192.168.1.45/wp-content/admin/update.exe",
-    variant: "risk",
+    description: "Zararlı Yazılım (Malware) — Doğrudan IP ve çalıştırılabilir dosya",
   },
   {
-    label: "Site Tahribatı • local-sports-club.org/index.php",
     url: "http://www.local-sports-club.org/index.php?option=com_users&view=profile&id=12",
-    variant: "warning",
+    description: "Site Tahribatı (Defacement) — Eski CMS sorgu örüntüsü",
   },
 ];
-
-const PRESET_STYLES = {
-  safe: "bg-success-container text-on-success-container",
-  risk: "bg-light-secondary-container text-light-on-secondary-container",
-  warning: "bg-gold-tint text-light-on-tertiary-container border border-gold-accent/40",
-};
 
 export default function App() {
   const [urlInput, setUrlInput] = useState("");
@@ -60,7 +50,7 @@ export default function App() {
     async (targetUrl) => {
       const cleaned = (targetUrl || "").trim();
       if (cleaned.length < 3) {
-        setError("Lütfen geçerli bir bağlantı (en az 3 karakter) girin.");
+        setError("Lütfen en az 3 karakterden oluşan geçerli bir URL girin.");
         return;
       }
 
@@ -159,10 +149,10 @@ export default function App() {
 
       <Header health={health} />
 
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-10 flex flex-col gap-gutter-xl">
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-12 flex flex-col gap-gutter-xl">
         {/* Hero Heading */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+          <div className="flex items-start gap-4">
             {APP_LINKS.portalUrl && (
               <a
                 href={APP_LINKS.portalUrl}
@@ -174,12 +164,12 @@ export default function App() {
                 <span>Portala Dön</span>
               </a>
             )}
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
               <h1 className="font-headline text-3xl sm:text-4xl font-bold text-light-on-surface tracking-tight">
-                URL Güvenlik Analizi
+                URL Tehdit Analizi
               </h1>
-              <p className="font-body text-base sm:text-lg text-light-on-surface-variant">
-                Bağlantılara tıklamadan önce oltalama, zararlı yazılım ve tahribat risklerini anında kontrol edin.
+              <p className="font-body text-base sm:text-lg text-light-on-surface-variant max-w-2xl leading-relaxed">
+                Şüpheli bağlantıları ziyaret etmeden önce oltalama, zararlı yazılım ve site tahribatı risklerine karşı gerçek zamanlı olarak inceleyin.
               </p>
             </div>
           </div>
@@ -193,9 +183,11 @@ export default function App() {
                 travel_explore
               </span>
             </span>
-            <h2 className="font-headline text-xl sm:text-2xl font-bold text-light-on-surface">
-              Bağlantı Tarama Motoru
-            </h2>
+            <div>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold text-light-on-surface">
+                Bağlantı Tarama Motoru
+              </h2>
+            </div>
           </div>
 
           <form
@@ -217,7 +209,7 @@ export default function App() {
                   type="text"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
-                  placeholder="https://ornek-baglanti.com/giris"
+                  placeholder="https://ornek-alan-adi.com/giris"
                   className="w-full pl-11 pr-4 py-3.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-base text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
                 />
               </div>
@@ -231,7 +223,7 @@ export default function App() {
               <span className="material-symbols-outlined text-xl" aria-hidden="true">
                 {loading ? "progress_activity" : "search_check"}
               </span>
-              <span>{loading ? "Analiz Ediliyor..." : "URL Analiz Et"}</span>
+              <span>{loading ? "Analiz Ediliyor..." : "Bağlantıyı Analiz Et"}</span>
             </button>
           </form>
 
@@ -247,24 +239,29 @@ export default function App() {
             </div>
           )}
 
-          {/* 4-Class Verified Sample Presets */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <span className="font-label text-sm font-medium text-light-on-surface-variant">
-              Hızlı dene:
+          {/* Neutral Stacked Sample Presets */}
+          <div className="flex flex-col gap-2.5 pt-2 border-t border-light-outline-variant/60">
+            <span className="font-label text-sm font-semibold text-light-on-surface-variant">
+              Örnek Test Bağlantıları
             </span>
-            {PRESETS.map((p) => (
-              <button
-                key={p.url}
-                type="button"
-                disabled={loading}
-                onClick={() => handlePreset(p.url)}
-                className={`px-3.5 py-1.5 rounded-full font-mono text-xs sm:text-sm hover:opacity-90 transition-opacity duration-state-change ${
-                  PRESET_STYLES[p.variant] || PRESET_STYLES.risk
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+            <div className="flex flex-col divide-y divide-light-outline-variant/60 rounded-lg border border-light-outline-variant bg-light-surface-container-low/50 overflow-hidden">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.url}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handlePreset(p.url)}
+                  className="w-full text-left px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4 transition-colors duration-state-change hover:bg-light-surface-container-lowest disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary"
+                >
+                  <span className="font-mono text-xs sm:text-sm text-light-on-surface truncate">
+                    {p.url}
+                  </span>
+                  <span className="font-body text-xs sm:text-sm text-light-on-surface-variant shrink-0">
+                    {p.description}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -281,9 +278,17 @@ export default function App() {
       {/* Clean Footer */}
       <footer className="relative z-10 w-full border-t border-light-outline-variant bg-light-surface-container-lowest/90">
         <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-5 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-body text-base font-medium text-light-on-surface-variant">
-            SafeToClick • Bağlantı Güvenlik Analizi
-          </p>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/fish-logo.png"
+              alt=""
+              aria-hidden="true"
+              className="w-6 h-6 object-contain mix-blend-multiply"
+            />
+            <p className="font-body text-base font-medium text-light-on-surface-variant">
+              Is It Phishing? • URL Tehdit Analizi
+            </p>
+          </div>
           <div className="flex items-center gap-2">
             <span
               className={`inline-block w-2.5 h-2.5 rounded-full ${
@@ -292,7 +297,7 @@ export default function App() {
               aria-hidden="true"
             />
             <span className="font-label text-sm font-medium text-light-on-surface-variant">
-              {isOnline ? "Servis Aktif" : "Bağlantı Kontrol Ediliyor..."}
+              {isOnline ? "Sistem Çevrimiçi" : "Bağlantı Kontrol Ediliyor..."}
             </span>
           </div>
         </div>

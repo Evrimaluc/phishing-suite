@@ -6,28 +6,26 @@ export default function Header({ health }) {
   return (
     <header className="w-full border-t-2 border-t-gold-accent border-b border-b-gold-accent/35 bg-light-surface-container-lowest/95 backdrop-blur-md sticky top-0 z-20">
       <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-4">
           <a
             href={APP_LINKS.portalUrl || "#top"}
-            className="flex items-center gap-3 text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md"
+            className="flex items-center gap-3 text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg"
           >
-            <span className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-light-primary text-gold-mist border border-gold-accent/50 shadow-sm">
-              <span
-                className="material-symbols-outlined text-2xl"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-                aria-hidden="true"
-              >
-                shield_lock
-              </span>
+            <span className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-light-surface-container-low border border-gold-accent/45 shadow-sm overflow-hidden p-1">
+              <img
+                src="/fish-logo.png"
+                alt="Is It Phishing? logosu"
+                className="w-full h-full object-contain mix-blend-multiply"
+              />
             </span>
             <span className="font-headline text-2xl sm:text-3xl font-bold text-light-on-surface tracking-tight leading-none">
-              SafeToClick
+              Is It Phishing?
             </span>
           </a>
 
           <span
             role="status"
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-tint text-light-on-tertiary-container border border-gold-accent/40 font-label text-sm font-medium"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-sm font-medium"
           >
             <span
               className={`inline-block w-2 h-2 rounded-full ${
@@ -35,7 +33,7 @@ export default function Header({ health }) {
               }`}
               aria-hidden="true"
             />
-            <span>{isOnline ? "Aktif" : "Bağlanıyor"}</span>
+            <span>{isOnline ? "Sistem Çevrimiçi" : "Bağlanıyor"}</span>
           </span>
         </div>
 
@@ -61,7 +59,7 @@ export default function Header({ health }) {
             aria-current="page"
             className="px-4 py-2.5 rounded-lg bg-pine-tint text-light-primary font-label text-base sm:text-lg font-semibold transition-colors duration-state-change ease-state-change"
           >
-            URL Analiz Et
+            URL Analizi
           </a>
 
           {APP_LINKS.emailAppUrl ? (
@@ -69,14 +67,14 @@ export default function Header({ health }) {
               href={APP_LINKS.emailAppUrl}
               className="px-4 py-2.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-base sm:text-lg font-semibold transition-colors duration-state-change ease-state-change"
             >
-              E-posta Analiz Et
+              E-posta Analizi
             </a>
           ) : (
             <span
               title="Yakında"
               className="px-4 py-2.5 rounded-lg text-light-outline font-label text-base sm:text-lg font-semibold cursor-not-allowed opacity-55"
             >
-              E-posta Analiz Et
+              E-posta Analizi
             </span>
           )}
         </nav>
