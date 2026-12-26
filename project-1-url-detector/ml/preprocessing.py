@@ -19,6 +19,7 @@ from sklearn.manifold import TSNE, LocallyLinearEmbedding
 import config
 from feature_extractor import (
     extract_lexical_matrix,
+    has_subdomain_fast,
     LEXICAL_FEATURE_NAMES,
 )
 from autoencoder import BottleneckAutoencoder
@@ -84,21 +85,31 @@ def _plot_2d_embedding(X_2d, y_labels, class_names, title: str, filename: str):
     plt.close()
 
 
-def _sample_benign_balanced(group: pd.DataFrame, n_take: int, target_bare_ratio: float, seed: int) -> pd.DataFrame:
+def _sample_benign_stratified(
+    group: pd.DataFrame,
+    n_take: int,
+    target_bare_ratio: float,
+    target_path_sub_ratio: float,
+    seed: int,
+) -> pd.DataFrame:
     """
-    Benign örneklemesini phishing'in doğal kök alan adı oranına (~%25) eşitler:
-    - ~%75 yollu benign URL (malicious_phish.csv)
-    - ~%25 yolsuz kök alan adı (Tranco .tr + Tranco Global + orijinal benign bare)
+    Benign örneklemesini 3 katmanda phishing'in doğal yapısıyla dengeler:
+    1) Yolsuz kök alan adı (~%25): Tranco .tr + Tranco Global + Orijinal bare
+    2) Yollu + Alt alan adlı (subdomain >= 1): phishing'in doğal subdomain oranına eşitlenir
+    3) Yollu + Alt alan adsız (subdomain == 0): kalan kısım
     """
     n_bare_target = int(round(n_take * target_bare_ratio))
+    n_path_sub_target = int(round(n_take * target_path_sub_ratio))
 
-    path_grp = group[~group["is_bare_domain"]]
     tranco_tr_grp = group[(group["is_bare_domain"]) & (group["source"] == "tranco_tr")]
     tranco_gl_grp = group[(group["is_bare_domain"]) & (group["source"] == "tranco_global")]
     orig_bare_grp = group[(group["is_bare_domain"]) & (group["source"] == "malicious_phish")]
 
+    path_sub_grp = group[(~group["is_bare_domain"]) & (group["has_subdomain"])]
+    path_nosub_grp = group[(~group["is_bare_domain"]) & (~group["has_subdomain"])]
+
     parts = []
-    # Yolsuz kök alan adı dağılımı: %25 Tranco .tr, %55 Tranco Global, %20 orijinal bare
+    # Katman 1: Yolsuz kök alan adları (%25 Tranco .tr, %55 Tranco Global, %20 Orijinal)
     n_tr = min(len(tranco_tr_grp), int(round(n_bare_target * 0.25)))
     n_gl = min(len(tranco_gl_grp), int(round(n_bare_target * 0.55)))
     n_ob = min(len(orig_bare_grp), n_bare_target - n_tr - n_gl)
@@ -109,26 +120,51 @@ def _sample_benign_balanced(group: pd.DataFrame, n_take: int, target_bare_ratio:
         parts.append(tranco_gl_grp.sample(n=n_gl, random_state=seed))
     if n_ob > 0:
         parts.append(orig_bare_grp.sample(n=n_ob, random_state=seed))
-
     bare_taken = sum(len(p) for p in parts)
-    n_path_actual = min(len(path_grp), n_take - bare_taken)
-    if n_path_actual > 0:
-        parts.append(path_grp.sample(n=n_path_actual, random_state=seed))
+
+    # Katman 2: Yollu + Subdomain içeren gerçek benign URL'ler (Subdomain yanlılığını kırar)
+    n_sub = min(len(path_sub_grp), n_path_sub_target, n_take - bare_taken)
+    if n_sub > 0:
+        parts.append(path_sub_grp.sample(n=n_sub, random_state=seed))
+
+    # Katman 3: Yollu + Subdomain içermeyen gerçek benign URL'ler
+    n_nosub = min(len(path_nosub_grp), n_take - bare_taken - n_sub)
+    if n_nosub > 0:
+        parts.append(path_nosub_grp.sample(n=n_nosub, random_state=seed))
 
     sampled = pd.concat(parts, ignore_index=True)
     print(
-        f"  -> benign katmanlı dengeleme (n={len(sampled):,}): "
-        f"{n_path_actual:,} yollu (%{n_path_actual/len(sampled)*100:.1f}) + "
-        f"{bare_taken:,} kök alan adı [Tranco .tr={n_tr:,}, Tranco Global={n_gl:,}, Orijinal={n_ob:,}]"
+        f"  -> benign 3-katmanlı dengeleme (n={len(sampled):,}): "
+        f"{bare_taken:,} kök [Tranco.tr={n_tr}, TrancoGlobal={n_gl}, Orijinal={n_ob}] | "
+        f"{n_sub:,} yollu+subdomain (%{n_sub/len(sampled)*100:.1f}) | "
+        f"{n_nosub:,} yollu+subdomainsiz (%{n_nosub/len(sampled)*100:.1f})"
     )
     return sampled
 
 
+def _print_structural_bias_table(df_in: pd.DataFrame, title: str) -> dict:
+    stats = {}
+    print(f"\n--- {title} ---")
+    print(f"{'Sınıf':12s} | {'Adet':>8s} | {'Kök Domain (%)':>14s} | {'Subdomain Var (%)':>17s}")
+    print("-" * 60)
+    for cls_name, grp in df_in.groupby("type"):
+        bare_pct = round(float(grp["is_bare_domain"].mean() * 100.0), 2)
+        sub_pct = round(float(grp["has_subdomain"].mean() * 100.0), 2)
+        stats[cls_name] = {
+            "count": int(len(grp)),
+            "bare_domain_pct": bare_pct,
+            "has_subdomain_pct": sub_pct,
+        }
+        print(f"{cls_name:12s} | {len(grp):8,d} | {bare_pct:13.2f}% | {sub_pct:16.2f}%")
+    print()
+    return stats
+
+
 def run_preprocessing():
     config.ensure_directories()
-    print("=" * 70)
-    print("[ÖN İŞLEME] Birleştirilmiş temiz veri seti (curated + Tranco) yükleniyor...")
-    print("=" * 70)
+    print("=" * 72)
+    print("[ÖN İŞLEME] Birleştirilmiş veri seti (curated + Tranco) ve subdomain dengeleme")
+    print("=" * 72)
 
     curated_path = Path(config.DATA_PATH).resolve().parent / "curated_phish_dataset.csv"
     if not curated_path.exists():
@@ -143,28 +179,40 @@ def run_preprocessing():
     df["type"] = df["type"].astype(str).str.strip().str.lower()
     df["source"] = df["source"].astype(str).str.strip()
     df["is_bare_domain"] = df["is_bare_domain"].astype(bool)
+    df["has_subdomain"] = df["canonical_url"].apply(has_subdomain_fast)
 
     clean_count = len(df)
     print(f"Curated veri havuzu: {clean_count:,} benzersiz kanonik kayıt")
+    before_bias_stats = _print_structural_bias_table(df, "ÖRNEKLEME ÖNCESİ YAPISAL DAĞILIM (HAVUZ)")
 
+    # Phishing sınıfının doğal bare-domain ve yollu+subdomain oranlarını ölç
     phishing_df = df[df["type"] == "phishing"]
     phishing_bare_ratio = float(phishing_df["is_bare_domain"].mean()) if len(phishing_df) > 0 else 0.25
+    phishing_sub_total_ratio = float(phishing_df["has_subdomain"].mean()) if len(phishing_df) > 0 else 0.28
+
     target_benign_bare_ratio = round(min(max(phishing_bare_ratio, 0.22), 0.26), 4)
+    # Benign toplam subdomain oranını phishing'e eşitle (bare kısmında Tranco=0 olduğundan yollu kısımdan karşılanır)
+    target_benign_path_sub_ratio = round(min(max(phishing_sub_total_ratio, 0.22), 0.42), 4)
 
     sampled_parts = []
     for cls_name, group in df.groupby("type"):
         n_take = min(len(group), config.SAMPLES_PER_CLASS)
         if cls_name == "benign":
             sampled_parts.append(
-                _sample_benign_balanced(group, n_take, target_benign_bare_ratio, config.RANDOM_STATE)
+                _sample_benign_stratified(
+                    group,
+                    n_take,
+                    target_benign_bare_ratio,
+                    target_benign_path_sub_ratio,
+                    config.RANDOM_STATE,
+                )
             )
         else:
             sampled_parts.append(group.sample(n=n_take, random_state=config.RANDOM_STATE))
 
     df_sampled = pd.concat(sampled_parts, ignore_index=True)
     df_sampled = df_sampled.sample(frac=1.0, random_state=config.RANDOM_STATE).reset_index(drop=True)
-    print(f"Örneklenen toplam kayıt: {len(df_sampled):,}")
-    print(df_sampled["type"].value_counts())
+    after_bias_stats = _print_structural_bias_table(df_sampled, "ÖRNEKLEME SONRASI YAPISAL DAĞILIM (DENGELİ)")
 
     _plot_class_distribution(df, df_sampled)
 
@@ -174,10 +222,17 @@ def run_preprocessing():
     n_classes = len(class_names)
 
     # ÖNCE Train / Test ayrımı (Data Leakage önleme)
-    raw_train, raw_test, canon_train, canon_test, bare_train, bare_test, y_train, y_test = train_test_split(
+    (
+        raw_train, raw_test,
+        canon_train, canon_test,
+        bare_train, bare_test,
+        sub_train, sub_test,
+        y_train, y_test,
+    ) = train_test_split(
         df_sampled["url"].values,
         df_sampled["canonical_url"].values,
         df_sampled["is_bare_domain"].values,
+        df_sampled["has_subdomain"].values,
         y,
         test_size=config.TEST_SIZE,
         stratify=y,
@@ -185,7 +240,7 @@ def run_preprocessing():
     )
     print(f"Train boyutu: {len(raw_train):,} | Test boyutu: {len(raw_test):,}")
 
-    # 1) Lexical Öznitelikler (30 adet)
+    # 1) Lexical Öznitelikler (32 adet)
     print(f"[ÖN İŞLEME] {len(LEXICAL_FEATURE_NAMES)} Lexical URL özniteliği çıkarılıyor...")
     t0 = time.perf_counter()
     X_lex_train = extract_lexical_matrix(raw_train)
@@ -208,7 +263,7 @@ def run_preprocessing():
     X_tfidf_test = tfidf.transform(canon_test).toarray().astype(np.float32)
     print(f"TF-IDF tamamlandı ({time.perf_counter() - t0:.2f} sn)")
 
-    # Birleştirme: 30 + 500 = 530 boyut
+    # Birleştirme: 32 + 500 = 532 boyut
     X_train_raw = np.hstack([X_lex_train, X_tfidf_train]).astype(np.float32)
     X_test_raw = np.hstack([X_lex_test, X_tfidf_test]).astype(np.float32)
     total_features = X_train_raw.shape[1]
@@ -291,8 +346,8 @@ def run_preprocessing():
     ae = BottleneckAutoencoder(
         hidden_dim=256,
         latent_dim=config.AUTOENCODER_LATENT_DIM,
-        max_iter=150,
-        batch_size=256,
+        max_iter=250,
+        batch_size=512,
         random_state=config.RANDOM_STATE,
     )
     ae.fit(X_train_orig)
@@ -352,6 +407,7 @@ def run_preprocessing():
     np.save(config.PREPROCESSED_DIR / "y_train.npy", y_train)
     np.save(config.PREPROCESSED_DIR / "y_test.npy", y_test)
     np.save(config.PREPROCESSED_DIR / "bare_test.npy", bare_test)
+    np.save(config.PREPROCESSED_DIR / "sub_test.npy", sub_test)
     for name, (x_tr, x_te) in datasets.items():
         np.save(config.PREPROCESSED_DIR / f"X_train_{name.lower()}.npy", x_tr)
         np.save(config.PREPROCESSED_DIR / f"X_test_{name.lower()}.npy", x_te)
@@ -359,12 +415,14 @@ def run_preprocessing():
     summary_meta = {
         "dataset_sources": ["malicious_phish.csv", "Tranco Top 1M"],
         "curated_pool_rows": clean_count,
-        "benign_bare_domain_ratio_matched_to_phishing": target_benign_bare_ratio,
+        "structural_bias_before_sampling": before_bias_stats,
+        "structural_bias_after_sampling": after_bias_stats,
         "sampled_rows": len(df_sampled),
         "train_rows": len(raw_train),
         "test_rows": len(raw_test),
         "classes": class_names,
         "protocol_and_www_normalized": True,
+        "subdomain_balanced": True,
         "lexical_feature_names": LEXICAL_FEATURE_NAMES,
         "lexical_feature_count": len(LEXICAL_FEATURE_NAMES),
         "tfidf_feature_count": int(X_tfidf_train.shape[1]),

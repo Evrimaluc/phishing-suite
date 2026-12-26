@@ -1,13 +1,13 @@
 Model: Logistic Regression | Veri Temsili: ICA
-MCC: 0.6157 | Cohen's Kappa: 0.6148 | ROC-AUC: 0.9019
+MCC: 0.6070 | Cohen's Kappa: 0.6058 | ROC-AUC: 0.9013
 =================================================================
               precision    recall  f1-score   support
 
-      benign     0.5551    0.5790    0.5668      2000
-  defacement     0.8525    0.7860    0.8179      2000
-     malware     0.9280    0.8440    0.8840      2000
-    phishing     0.5646    0.6355    0.5980      2000
+      benign     0.5469    0.5360    0.5414      2000
+  defacement     0.8439    0.7950    0.8187      2000
+     malware     0.9390    0.8465    0.8903      2000
+    phishing     0.5440    0.6400    0.5881      2000
 
-    accuracy                         0.7111      8000
-   macro avg     0.7251    0.7111    0.7167      8000
-weighted avg     0.7251    0.7111    0.7167      8000
+    accuracy                         0.7044      8000
+   macro avg     0.7185    0.7044    0.7097      8000
+weighted avg     0.7185    0.7044    0.7097      8000

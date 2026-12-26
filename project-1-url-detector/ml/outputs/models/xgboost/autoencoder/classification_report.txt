@@ -1,13 +1,13 @@
 Model: XGBoost | Veri Temsili: Autoencoder
-MCC: 0.7282 | Cohen's Kappa: 0.7275 | ROC-AUC: 0.9489
+MCC: 0.7399 | Cohen's Kappa: 0.7390 | ROC-AUC: 0.9514
 =================================================================
               precision    recall  f1-score   support
 
-      benign     0.6718    0.7205    0.6953      2000
-  defacement     0.9077    0.8505    0.8782      2000
-     malware     0.9803    0.8950    0.9357      2000
-    phishing     0.6650    0.7165    0.6898      2000
+      benign     0.6892    0.7085    0.6987      2000
+  defacement     0.9181    0.8570    0.8865      2000
+     malware     0.9835    0.8935    0.9363      2000
+    phishing     0.6708    0.7580    0.7117      2000
 
-    accuracy                         0.7956      8000
-   macro avg     0.8062    0.7956    0.7997      8000
-weighted avg     0.8062    0.7956    0.7997      8000
+    accuracy                         0.8043      8000
+   macro avg     0.8154    0.8043    0.8083      8000
+weighted avg     0.8154    0.8043    0.8083      8000

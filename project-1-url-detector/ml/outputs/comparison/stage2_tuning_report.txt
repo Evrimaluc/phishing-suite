@@ -3,26 +3,26 @@
 Seçilen Konfigürasyon : Soft_6 (d=9, mcw=2, lr=0.06, n=350)
 1. Aşamayı Geçti mi?  : EVET (2. Aşama Optimize Model)
 Hiperparametreler     : {"n_estimators": 350, "max_depth": 9, "min_child_weight": 2, "learning_rate": 0.06, "subsample": 0.8, "colsample_bytree": 0.65, "reg_alpha": 0.3, "reg_lambda": 2.5, "gamma": 0.04}
-5-Fold CV Val F1      : 0.8602 -> 0.8622 ± 0.0049
+5-Fold CV Val F1      : 0.8667 -> 0.8684 ± 0.0031
 
 KARŞILAŞTIRMA (1. Aşama Baseline vs. 2. Aşama CV-Optimize — Kilitli Test Seti):
-  Train F1-Macro      : 0.9396  ->  0.9418
-  Test  F1-Macro      : 0.8659  ->  0.8721
-  Test  Accuracy      : 0.8645  ->  0.8709
-  Genelleme Boşluğu   : 7.37p  ->  6.97p
-  MCC                 : 0.8198  ->  0.8282
-  Cohen's Kappa       : 0.8193  ->  0.8278
-  ROC-AUC (Macro)     : 0.9739  ->  0.9752
-  Eğitim Süresi       : 17.86 sn  ->  34.22 sn
+  Train F1-Macro      : 0.9409  ->  0.9420
+  Test  F1-Macro      : 0.8748  ->  0.8736
+  Test  Accuracy      : 0.8736  ->  0.8724
+  Genelleme Boşluğu   : 6.62p  ->  6.84p
+  MCC                 : 0.8320  ->  0.8303
+  Cohen's Kappa       : 0.8315  ->  0.8298
+  ROC-AUC (Macro)     : 0.9749  ->  0.9757
+  Eğitim Süresi       : 17.86 sn  ->  33.28 sn
 
 SINIF BAZLI TEST RAPORU (Seçilen Nihai XGBoost):
               precision    recall  f1-score   support
 
-      benign     0.8034    0.7785    0.7908      2000
-  defacement     0.9461    0.9395    0.9428      2000
-     malware     0.9884    0.9365    0.9617      2000
-    phishing     0.7602    0.8290    0.7931      2000
+      benign     0.8122    0.7805    0.7960      2000
+  defacement     0.9474    0.9450    0.9462      2000
+     malware     0.9910    0.9365    0.9630      2000
+    phishing     0.7547    0.8275    0.7894      2000
 
-    accuracy                         0.8709      8000
-   macro avg     0.8745    0.8709    0.8721      8000
-weighted avg     0.8745    0.8709    0.8721      8000
+    accuracy                         0.8724      8000
+   macro avg     0.8763    0.8724    0.8736      8000
+weighted avg     0.8763    0.8724    0.8736      8000

@@ -10,7 +10,11 @@ from app.config import ARTIFACTS_DIR, SERVER_NODE
 if str(ARTIFACTS_DIR) not in sys.path:
     sys.path.insert(0, str(ARTIFACTS_DIR))
 
-from feature_extractor import canonicalize_url, extract_single_url_features  # noqa: E402
+from feature_extractor import (  # noqa: E402
+    canonicalize_url,
+    extract_single_url_features,
+    sanitize_raw_url,
+)
 
 # Siber güvenlik etki şiddetine göre sınıf risk ağırlıkları
 CLASS_SEVERITY_WEIGHTS: Dict[str, float] = {
@@ -19,6 +23,10 @@ CLASS_SEVERITY_WEIGHTS: Dict[str, float] = {
     "phishing": 0.90,
     "malware": 1.00,
 }
+
+# Backend ve Frontend için ortak risk eşikleri
+SAFE_MAX_RISK = 35.0
+HIGH_RISK_THRESHOLD = 65.0
 
 
 class UrlModelService:
@@ -61,10 +69,9 @@ class UrlModelService:
             raise RuntimeError("Model henüz yüklenmedi.")
 
         t0 = time.perf_counter()
-        url = raw_url.strip()
+        url = sanitize_raw_url(raw_url)
         canonical = canonicalize_url(url)
 
-        # Lexical özellikler ve TF-IDF, eğitimle birebir aynı kanonik URL üzerinden hesaplanır
         lex_features, risk_factors, url_summary = extract_single_url_features(url)
         X_lex = np.asarray([lex_features], dtype=np.float32)
 
@@ -89,16 +96,19 @@ class UrlModelService:
             for cls, p in zip(classes, probs)
         )
         risk_score = round(min(100.0, max(0.0, weighted_risk * 100.0)), 2)
-        is_safe = predicted_class == "benign"
 
-        if is_safe and risk_score < 30.0:
+        # Tek tip karar ve renk eşiği (<35 Güvenli, 35-64.99 Şüpheli, >=65 Yüksek Risk)
+        if predicted_class == "benign" and risk_score < SAFE_MAX_RISK:
             risk_level = "Güvenli"
-        elif risk_score < 60.0:
+            is_safe = True
+        elif risk_score < HIGH_RISK_THRESHOLD:
             risk_level = "Şüpheli"
+            is_safe = False
         else:
             risk_level = "Yüksek Risk"
+            is_safe = False
 
-        if not is_safe and not risk_factors:
+        if predicted_class != "benign" and not risk_factors:
             risk_factors.append(
                 f"URL karakter dizilimi (TF-IDF n-gram örüntüsü) '{predicted_class}' sınıfı ile yüksek benzerlik gösteriyor."
             )

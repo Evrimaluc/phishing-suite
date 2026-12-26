@@ -4,23 +4,23 @@ Toplam Deney Sayısı : 40 (8 Algoritma × 5 Veri Temsili)
 
 1) GENEL EN İYİ MODEL (Deploy Edilecek Model):
    Algoritma        : XGBoost
-   Veri Temsili     : Original (530 boyut)
-   Accuracy         : 0.8645
-   F1-Macro         : 0.8659
-   MCC              : 0.8198
-   Cohen's Kappa    : 0.8193
-   ROC-AUC (Macro)  : 0.9739
-   Eğitim Süresi    : 17.56 sn
+   Veri Temsili     : Original (532 boyut)
+   Accuracy         : 0.8736
+   F1-Macro         : 0.8748
+   MCC              : 0.8320
+   Cohen's Kappa    : 0.8315
+   ROC-AUC (Macro)  : 0.9749
+   Eğitim Süresi    : 17.15 sn
 
 2) EN İYİ BOYUT İNDİRGENMİŞ MODEL:
    Algoritma        : XGBoost
-   Yöntem           : PCA (64 boyut, %87.92 azaltma)
-   Accuracy         : 0.8237
-   F1-Macro         : 0.8265
-   MCC              : 0.7655
-   Cohen's Kappa    : 0.7650
-   ROC-AUC (Macro)  : 0.9594
-   Eğitim Süresi    : 4.71 sn
+   Yöntem           : PCA (64 boyut, %87.97 azaltma)
+   Accuracy         : 0.8256
+   F1-Macro         : 0.8284
+   MCC              : 0.7681
+   Cohen's Kappa    : 0.7675
+   ROC-AUC (Macro)  : 0.9599
+   Eğitim Süresi    : 4.90 sn
 
 Deployment Paketi Konumları:
    - C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\best_model

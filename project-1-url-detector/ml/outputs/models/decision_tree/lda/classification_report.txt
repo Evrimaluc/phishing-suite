@@ -1,13 +1,13 @@
 Model: Decision Tree | Veri Temsili: LDA
-MCC: 0.6215 | Cohen's Kappa: 0.6213 | ROC-AUC: 0.8334
+MCC: 0.6295 | Cohen's Kappa: 0.6293 | ROC-AUC: 0.8397
 =================================================================
               precision    recall  f1-score   support
 
-      benign     0.5614    0.5970    0.5786      2000
-  defacement     0.8175    0.8020    0.8097      2000
-     malware     0.9073    0.8715    0.8891      2000
-    phishing     0.5965    0.5935    0.5950      2000
+      benign     0.5803    0.6195    0.5993      2000
+  defacement     0.8281    0.8140    0.8210      2000
+     malware     0.9047    0.8785    0.8914      2000
+    phishing     0.5887    0.5760    0.5823      2000
 
-    accuracy                         0.7160      8000
-   macro avg     0.7207    0.7160    0.7181      8000
-weighted avg     0.7207    0.7160    0.7181      8000
+    accuracy                         0.7220      8000
+   macro avg     0.7254    0.7220    0.7235      8000
+weighted avg     0.7254    0.7220    0.7235      8000

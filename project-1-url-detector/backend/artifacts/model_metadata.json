@@ -3,8 +3,8 @@
   "model_slug": "xgboost",
   "reduction_method": "Original",
   "has_reducer": false,
-  "n_features_used": 530,
-  "original_features": 530,
+  "n_features_used": 532,
+  "original_features": 532,
   "reduction_pct": 0.0,
   "classes": [
     "benign",
@@ -13,23 +13,23 @@
     "phishing"
   ],
   "metrics": {
-    "accuracy": 0.8709,
-    "precision_macro": 0.8688,
-    "recall_macro": 0.8645,
-    "f1_macro": 0.8721,
-    "f1_weighted": 0.8659,
-    "mcc": 0.8282,
-    "cohen_kappa": 0.8278,
-    "roc_auc_macro": 0.9752,
-    "train_time_sec": 17.5595,
-    "infer_ms_per_sample": 0.0013
+    "accuracy": 0.8724,
+    "precision_macro": 0.8775,
+    "recall_macro": 0.8736,
+    "f1_macro": 0.8736,
+    "f1_weighted": 0.8748,
+    "mcc": 0.8303,
+    "cohen_kappa": 0.8298,
+    "roc_auc_macro": 0.9757,
+    "train_time_sec": 17.1528,
+    "infer_ms_per_sample": 0.0014
   },
-  "accuracy": 0.8709,
-  "f1_macro": 0.8721,
-  "mcc": 0.8282,
-  "cohen_kappa": 0.8278,
-  "roc_auc_macro": 0.9752,
-  "train_time_sec": 34.22,
+  "accuracy": 0.8724,
+  "f1_macro": 0.8736,
+  "mcc": 0.8303,
+  "cohen_kappa": 0.8298,
+  "roc_auc_macro": 0.9757,
+  "train_time_sec": 33.28,
   "stage2_cv_tuned": true,
   "stage2_config_name": "Soft_6 (d=9, mcw=2, lr=0.06, n=350)",
   "stage2_best_params": {
@@ -43,7 +43,7 @@
     "reg_lambda": 2.5,
     "gamma": 0.04
   },
-  "stage2_cv_f1_macro": 0.8622,
-  "stage2_train_f1_macro": 0.9418,
-  "stage2_generalization_gap_pct": 6.97
+  "stage2_cv_f1_macro": 0.8684,
+  "stage2_train_f1_macro": 0.942,
+  "stage2_generalization_gap_pct": 6.84
 }

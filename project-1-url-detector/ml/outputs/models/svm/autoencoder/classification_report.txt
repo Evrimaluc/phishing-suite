@@ -1,13 +1,13 @@
 Model: Support Vector Machine (SVM) | Veri Temsili: Autoencoder
-MCC: 0.5822 | Cohen's Kappa: 0.5815 | ROC-AUC: 0.8888
+MCC: 0.6025 | Cohen's Kappa: 0.6018 | ROC-AUC: 0.8960
 =================================================================
               precision    recall  f1-score   support
 
-      benign     0.5164    0.5580    0.5364      2000
-  defacement     0.8305    0.7715    0.7999      2000
-     malware     0.9195    0.8335    0.8744      2000
-    phishing     0.5364    0.5815    0.5581      2000
+      benign     0.5497    0.5590    0.5543      2000
+  defacement     0.8291    0.7860    0.8070      2000
+     malware     0.9256    0.8465    0.8843      2000
+    phishing     0.5480    0.6140    0.5791      2000
 
-    accuracy                         0.6861      8000
-   macro avg     0.7007    0.6861    0.6922      8000
-weighted avg     0.7007    0.6861    0.6922      8000
+    accuracy                         0.7014      8000
+   macro avg     0.7131    0.7014    0.7062      8000
+weighted avg     0.7131    0.7014    0.7062      8000
