@@ -62,10 +62,14 @@ def _load_and_standardize_dataset(path) -> tuple[pd.DataFrame, int]:
             return "safe"
         return None
 
-    out = pd.DataFrame({
+    out_dict = {
         "text": text_series.str.strip(),
         "label": df[label_col].map(normalize_label),
-    })
+    }
+    if "strat_key" in cols_lower:
+        out_dict["strat_key"] = df[cols_lower["strat_key"]].fillna("").astype(str)
+
+    out = pd.DataFrame(out_dict)
     out = out.dropna(subset=["label"])
     out = out[out["text"].str.len() >= 15]
     out = out.drop_duplicates(subset=["text"]).reset_index(drop=True)
@@ -83,7 +87,7 @@ def _plot_class_distribution(df_clean: pd.DataFrame, df_sampled: pd.DataFrame):
     axes[0].set_ylabel("E-posta Sayısı")
 
     sns.countplot(data=df_sampled, x="label", order=order, hue="label", palette=palette, legend=False, ax=axes[1])
-    axes[1].set_title(f"Dengeli Örneklem Sınıf Dağılımı (n={len(df_sampled):,})")
+    axes[1].set_title(f"Dengeli Eğitim+Test Havuzu (n={len(df_sampled):,})")
     axes[1].set_xlabel("Sınıf")
     axes[1].set_ylabel("E-posta Sayısı")
 
@@ -157,24 +161,34 @@ def _plot_lda_1d(X_lda, y_labels, class_names):
 def run_preprocessing():
     config.ensure_directories()
     print("=" * 70, flush=True)
-    print("[PROJE 2 ÖN İŞLEME — STRATEJİ B] Veri seti yükleniyor ve temizleniyor...", flush=True)
+    print("[PROJE 2 ÖN İŞLEME — HİBRİT 2026 + 82K] Veri seti yükleniyor...", flush=True)
     print("=" * 70, flush=True)
 
     if not config.DATA_PATH.exists():
-        raise FileNotFoundError(f"Veri seti bulunamadı: {config.DATA_PATH}")
+        raise FileNotFoundError(
+            f"Veri seti bulunamadı: {config.DATA_PATH}\n"
+            "Önce 'python -u merge_datasets.py' komutunu çalıştırın."
+        )
 
     df, raw_count = _load_and_standardize_dataset(config.DATA_PATH)
     clean_count = len(df)
     print(f"Ham satır: {raw_count:,} | Temiz & tekil e-posta: {clean_count:,}", flush=True)
     print(df["label"].value_counts(), flush=True)
 
+    # Sınıf dengesini (%50/%50) kesin koru; SAMPLES_PER_CLASS None ise maksimum kapasiteyi kullan
+    min_class_count = int(df["label"].value_counts().min())
+    per_class = (
+        min_class_count
+        if config.SAMPLES_PER_CLASS is None
+        else min(min_class_count, int(config.SAMPLES_PER_CLASS))
+    )
+
     sampled_parts = []
     for _, group in df.groupby("label"):
-        n_take = min(len(group), config.SAMPLES_PER_CLASS)
-        sampled_parts.append(group.sample(n=n_take, random_state=config.RANDOM_STATE))
+        sampled_parts.append(group.sample(n=per_class, random_state=config.RANDOM_STATE))
     df_sampled = pd.concat(sampled_parts, ignore_index=True)
     df_sampled = df_sampled.sample(frac=1.0, random_state=config.RANDOM_STATE).reset_index(drop=True)
-    print(f"Dengeli örneklem toplamı: {len(df_sampled):,}", flush=True)
+    print(f"Dengeli havuz toplamı: {len(df_sampled):,} ({per_class:,} Safe + {per_class:,} Phishing)", flush=True)
 
     _plot_class_distribution(df, df_sampled)
 
@@ -184,12 +198,18 @@ def run_preprocessing():
     y = np.where(df_sampled["label"].values == "phishing", 1, 0).astype(np.int64)
     class_names = label_encoder.classes_.tolist()
 
-    # ÖNCE Train / Test Ayrımı (Data Leakage sıfır!)
+    # Kaynak x Sınıf tabakalı bölme (sıfır veri sızıntısı ve sıfır kaynak yanlılığı)
+    strat_target = (
+        df_sampled["strat_key"].values
+        if "strat_key" in df_sampled.columns and df_sampled["strat_key"].nunique() >= 2
+        else y
+    )
+
     texts_train, texts_test, y_train, y_test = train_test_split(
         df_sampled["text"].values,
         y,
         test_size=config.TEST_SIZE,
-        stratify=y,
+        stratify=strat_target,
         random_state=config.RANDOM_STATE,
     )
     print(f"Train boyutu: {len(texts_train):,} | Test boyutu: {len(texts_test):,}", flush=True)
@@ -201,7 +221,7 @@ def run_preprocessing():
     X_struct_test = extract_structural_matrix(texts_test)
     print(f"  -> Tamamlandı ({time.perf_counter() - t0:.2f} sn)", flush=True)
 
-    # 2) Temizlenmiş TF-IDF (1200 boyut, arşiv/çöp tokenları elenmiş — yalnızca train'de fit!)
+    # 2) Temizlenmiş TF-IDF (2500 boyut, sublinear_tf=True — yalnızca train'de fit!)
     print(f"[ÖN İŞLEME] TF-IDF (word 1-2 gram, max_features={config.TFIDF_MAX_FEATURES}) hesaplanıyor...", flush=True)
     t0 = time.perf_counter()
     clean_train = [clean_text_for_tfidf(t) for t in texts_train]
@@ -210,8 +230,8 @@ def run_preprocessing():
     tfidf = TfidfVectorizer(
         ngram_range=(1, 2),
         max_features=config.TFIDF_MAX_FEATURES,
-        min_df=10,
-        max_df=0.80,
+        min_df=getattr(config, "TFIDF_MIN_DF", 5),
+        max_df=getattr(config, "TFIDF_MAX_DF", 0.85),
         token_pattern=r"(?u)\b[a-z]{3,}\b",
         stop_words=CUSTOM_STOP_WORDS,
         sublinear_tf=True,
@@ -221,7 +241,7 @@ def run_preprocessing():
     X_tfidf_test = tfidf.transform(clean_test).toarray().astype(np.float32)
     print(f"  -> TF-IDF tamamlandı ({time.perf_counter() - t0:.2f} sn)", flush=True)
 
-    # Birleştirme: 9 + 1200 = 1209 boyut
+    # Birleştirme: 9 + 2500 = 2509 boyut
     X_train_raw = np.hstack([X_struct_train, X_tfidf_train]).astype(np.float32)
     X_test_raw = np.hstack([X_struct_test, X_tfidf_test]).astype(np.float32)
     total_features = X_train_raw.shape[1]
@@ -241,10 +261,14 @@ def run_preprocessing():
     datasets = {"Original": (X_train_orig, X_test_orig)}
     reducers = {}
 
-    # 3) PCA
+    # 3) PCA (randomized SVD ile 69k x 2509 üzerinde hızlı ve kararlı)
     print(f"[BOYUT İNDİRGEME] PCA ({config.PCA_COMPONENTS} bileşen) uygulanıyor...", flush=True)
     t0 = time.perf_counter()
-    pca = PCA(n_components=config.PCA_COMPONENTS, random_state=config.RANDOM_STATE)
+    pca = PCA(
+        n_components=config.PCA_COMPONENTS,
+        svd_solver="randomized",
+        random_state=config.RANDOM_STATE,
+    )
     X_train_pca = pca.fit_transform(X_train_orig).astype(np.float32)
     X_test_pca = pca.transform(X_test_orig).astype(np.float32)
     pca_time = time.perf_counter() - t0
@@ -298,7 +322,7 @@ def run_preprocessing():
     }
     print(f"  -> LDA tamamlandı ({lda_time:.2f} sn)", flush=True)
 
-    # 6) Autoencoder (1209 -> 256 -> 64 -> 256 -> 1209)
+    # 6) Autoencoder (2509 -> 256 -> 64 -> 256 -> 2509)
     print(f"[BOYUT İNDİRGEME] Autoencoder ({config.AUTOENCODER_LATENT_DIM} latent boyut) eğitiliyor...", flush=True)
     t0 = time.perf_counter()
     ae = BottleneckAutoencoder(
@@ -364,7 +388,7 @@ def run_preprocessing():
         np.save(config.PREPROCESSED_DIR / f"X_test_{name.lower()}.npy", x_te)
 
     summary_meta = {
-        "strategy": "Strategy_B_LengthInvariant_Clean",
+        "strategy": "Hybrid_82k_Plus_Modern2026_Balanced_50_50",
         "raw_rows": raw_count,
         "clean_unique_rows": clean_count,
         "sampled_rows": len(df_sampled),

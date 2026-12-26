@@ -2,14 +2,14 @@ Model: K-Nearest Neighbour (KNN) | Veri Temsili: PCA
 ============================================================
               precision    recall  f1-score   support
 
-        safe     0.9749    0.9307    0.9523      3000
-    phishing     0.9337    0.9760    0.9544      3000
+        safe     0.9845    0.9538    0.9689      8637
+    phishing     0.9552    0.9849    0.9698      8637
 
-    accuracy                         0.9533      6000
-   macro avg     0.9543    0.9533    0.9533      6000
-weighted avg     0.9543    0.9533    0.9533      6000
+    accuracy                         0.9694     17274
+   macro avg     0.9698    0.9694    0.9694     17274
+weighted avg     0.9698    0.9694    0.9694     17274
 
-Sensitivity (Recall-Phishing): 0.9760
-Specificity (Recall-Safe)    : 0.9307
-ROC-AUC                      : 0.9884
-Train F1-Macro               : 1.0000 (Gap: +0.0467)
+Sensitivity (Recall-Phishing): 0.9849
+Specificity (Recall-Safe)    : 0.9538
+ROC-AUC                      : 0.9938
+Train F1-Macro               : 1.0000 (Gap: +0.0306)

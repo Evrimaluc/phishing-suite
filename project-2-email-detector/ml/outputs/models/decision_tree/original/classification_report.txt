@@ -2,14 +2,14 @@ Model: Decision Tree | Veri Temsili: Original
 ============================================================
               precision    recall  f1-score   support
 
-        safe     0.9041    0.9047    0.9044      3000
-    phishing     0.9046    0.9040    0.9043      3000
+        safe     0.9122    0.9032    0.9077      8637
+    phishing     0.9042    0.9130    0.9086      8637
 
-    accuracy                         0.9043      6000
-   macro avg     0.9043    0.9043    0.9043      6000
-weighted avg     0.9043    0.9043    0.9043      6000
+    accuracy                         0.9081     17274
+   macro avg     0.9082    0.9081    0.9081     17274
+weighted avg     0.9082    0.9081    0.9081     17274
 
-Sensitivity (Recall-Phishing): 0.9040
-Specificity (Recall-Safe)    : 0.9047
-ROC-AUC                      : 0.9160
-Train F1-Macro               : 0.9551 (Gap: +0.0508)
+Sensitivity (Recall-Phishing): 0.9130
+Specificity (Recall-Safe)    : 0.9032
+ROC-AUC                      : 0.9448
+Train F1-Macro               : 0.9366 (Gap: +0.0285)

@@ -2,14 +2,14 @@ Model: Gaussian Naive Bayes | Veri Temsili: Autoencoder
 ============================================================
               precision    recall  f1-score   support
 
-        safe     0.6431    0.9437    0.7649      3000
-    phishing     0.8942    0.4763    0.6216      3000
+        safe     0.6356    0.9839    0.7723      8637
+    phishing     0.9644    0.4358    0.6003      8637
 
-    accuracy                         0.7100      6000
-   macro avg     0.7687    0.7100    0.6933      6000
-weighted avg     0.7687    0.7100    0.6933      6000
+    accuracy                         0.7099     17274
+   macro avg     0.8000    0.7099    0.6863     17274
+weighted avg     0.8000    0.7099    0.6863     17274
 
-Sensitivity (Recall-Phishing): 0.4763
-Specificity (Recall-Safe)    : 0.9437
-ROC-AUC                      : 0.8250
-Train F1-Macro               : 0.6931 (Gap: -0.0001)
+Sensitivity (Recall-Phishing): 0.4358
+Specificity (Recall-Safe)    : 0.9839
+ROC-AUC                      : 0.9436
+Train F1-Macro               : 0.6849 (Gap: -0.0014)

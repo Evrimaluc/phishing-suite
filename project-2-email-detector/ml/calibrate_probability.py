@@ -1,6 +1,5 @@
 import json
 import sys
-from pathlib import Path
 
 import joblib
 import matplotlib
@@ -23,17 +22,20 @@ from email_extractor import (  # noqa: E402
 )
 
 
-def mlp_binary_logits(model, X: np.ndarray) -> np.ndarray:
-    a = np.asarray(X, dtype=np.float64)
-    for W, b in zip(model.coefs_[:-1], model.intercepts_[:-1]):
-        a = np.maximum(0.0, a @ W + b)
-    z = a @ model.coefs_[-1] + model.intercepts_[-1]
-    return z.ravel()
+def extract_binary_logits(model, X: np.ndarray, pos_idx: int = 1) -> np.ndarray:
+    if hasattr(model, "coefs_"):
+        a = np.asarray(X, dtype=np.float64)
+        for W, b in zip(model.coefs_[:-1], model.intercepts_[:-1]):
+            a = np.maximum(0.0, a @ W + b)
+        z = a @ model.coefs_[-1] + model.intercepts_[-1]
+        return z.ravel()
+
+    proba = np.clip(model.predict_proba(X)[:, pos_idx], 1e-6, 1.0 - 1e-6)
+    return np.log(proba / (1.0 - proba))
 
 
 def sigmoid(z: np.ndarray) -> np.ndarray:
-    z = np.clip(z, -60.0, 60.0)
-    return 1.0 / (1.0 + np.exp(-z))
+    return 1.0 / (1.0 + np.exp(-np.clip(z, -60.0, 60.0)))
 
 
 def calibrated_proba_from_logits(logits: np.ndarray, temperature: float, logit_cap: float) -> np.ndarray:
@@ -64,26 +66,29 @@ def main():
     y_train = np.load(config.PREPROCESSED_DIR / "y_train.npy")
     y_test = np.load(config.PREPROCESSED_DIR / "y_test.npy")
 
+    le = joblib.load(config.BACKEND_ARTIFACTS_DIR / "label_encoder.joblib")
+    classes = list(le.classes_)
+    pos_idx = classes.index("phishing") if "phishing" in classes else 1
     clf = joblib.load(config.BACKEND_ARTIFACTS_DIR / "best_model.joblib")
-    if not hasattr(clf, "coefs_"):
-        raise RuntimeError("Bu kalibrasyon scripti MLPClassifier içindir.")
 
     # 1) 3-Fold OOF ham logitleri topla (sıfır veri sızıntısı)
-    print("[KALİBRASYON] 3-Fold OOF MLP logitleri hesaplanıyor...", flush=True)
+    print(
+        f"[KALİBRASYON] {meta['model_name']} ({meta['reduction_method']}) için 3-Fold OOF logitleri hesaplanıyor...",
+        flush=True,
+    )
     cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=config.RANDOM_STATE)
     oof_logits = np.zeros(len(y_train), dtype=np.float64)
     for tr_idx, val_idx in cv.split(X_tr, y_train):
         fold_clf = clone(clf)
         fold_clf.fit(X_tr[tr_idx], y_train[tr_idx])
-        oof_logits[val_idx] = mlp_binary_logits(fold_clf, X_tr[val_idx])
+        oof_logits[val_idx] = extract_binary_logits(fold_clf, X_tr[val_idx], pos_idx)
 
-    # Eğitim dağılımı %98 mutlak logit sınırı (OOD kısa metin taşmasını frenler)
     logit_cap = float(round(np.percentile(np.abs(oof_logits), 98), 4))
 
     # 2) OOF Log-Loss'u minimize eden sıcaklık T* değerini bul
     res = minimize_scalar(
         lambda T: log_loss(y_train, calibrated_proba_from_logits(oof_logits, T, logit_cap), labels=[0, 1]),
-        bounds=(1.0, 15.0),
+        bounds=(0.8, 15.0),
         method="bounded",
     )
     temperature = float(round(res.x, 4))
@@ -102,7 +107,7 @@ def main():
             best_t = float(t)
 
     # 4) Bağımsız Test Seti Öncesi / Sonrası Karşılaştırması
-    test_logits = mlp_binary_logits(clf, X_te)
+    test_logits = extract_binary_logits(clf, X_te, pos_idx)
     raw_test_probs = sigmoid(test_logits)
     cal_test_probs = calibrated_proba_from_logits(test_logits, temperature, logit_cap)
 
@@ -118,7 +123,7 @@ def main():
     print("\n" + "=" * 72)
     print(f"TEMPERATURE SCALING SONUÇLARI (T* = {temperature:.4f} | Logit Cap = {logit_cap:.4f})")
     print("=" * 72)
-    print(f"{'Metrik (Test n=6000)':<28} | {'Kalibrasyon Öncesi':>18} | {'Kalibrasyon Sonrası':>18}")
+    print(f"{f'Metrik (Test n={len(y_test):,})':<28} | {'Kalibrasyon Öncesi':>18} | {'Kalibrasyon Sonrası':>18}")
     print("-" * 72)
     print(f"{'Log-Loss (NLL) ↓':<28} | {raw_nll:>18.4f} | {cal_nll:>18.4f}")
     print(f"{'Brier Score ↓':<28} | {raw_brier:>18.4f} | {cal_brier:>18.4f}")
@@ -127,15 +132,14 @@ def main():
     print(f"{'Kalibre F1-Macro (@t={:.2f})'.format(best_t):<28} | {f1_score(y_test, raw_test_probs >= 0.5, average='macro'):>18.4f} | {f1_score(y_test, cal_test_probs >= best_t, average='macro'):>18.4f}")
     print("=" * 72)
 
-    # Reliability Diagram grafiğini makale için kaydet
     frac_raw, mean_raw = calibration_curve(y_test, raw_test_probs, n_bins=10, strategy="uniform")
     frac_cal, mean_cal = calibration_curve(y_test, cal_test_probs, n_bins=10, strategy="uniform")
 
     fig, ax = plt.subplots(figsize=(7.5, 5.5))
     ax.plot([0, 1], [0, 1], "k--", lw=1.2, label="Mükemmel Kalibrasyon")
-    ax.plot(mean_raw, frac_raw, "o-", color="#DC2626", lw=2, label=f"Ham MLP (ECE={raw_ece:.4f}, NLL={raw_nll:.4f})")
+    ax.plot(mean_raw, frac_raw, "o-", color="#DC2626", lw=2, label=f"Ham Model (ECE={raw_ece:.4f}, NLL={raw_nll:.4f})")
     ax.plot(mean_cal, frac_cal, "s-", color="#0D9488", lw=2.2, label=f"Temperature Scaled (T={temperature:.2f}, ECE={cal_ece:.4f}, NLL={cal_nll:.4f})")
-    ax.set_title("Olasılık Kalibrasyonu — Reliability Diagram (MLP + PCA)")
+    ax.set_title(f"Olasılık Kalibrasyonu — {meta['model_name']} ({meta['reduction_method']})")
     ax.set_xlabel("Tahmin Edilen Ortalama Olasılık")
     ax.set_ylabel("Gerçek Pozitif Oranı")
     ax.legend(loc="lower right")
@@ -144,14 +148,15 @@ def main():
     plt.savefig(config.COMPARISON_DIR / "08_probability_calibration_reliability.png", dpi=300)
     plt.close()
 
-    # 5) 4 Arayüz Örneği Üzerinde Önce / Sonra Kontrolü
+    # 5) 4 Örnek Üzerinde Hızlı Kontrol
     tfidf = joblib.load(config.BACKEND_ARTIFACTS_DIR / "tfidf.joblib")
     scaler = joblib.load(config.BACKEND_ARTIFACTS_DIR / "scaler.joblib")
-    reducer = joblib.load(config.BACKEND_ARTIFACTS_DIR / "reducer.joblib")
+    reducer_path = config.BACKEND_ARTIFACTS_DIR / "reducer.joblib"
+    reducer = joblib.load(reducer_path) if (meta.get("has_reducer") and reducer_path.exists()) else None
 
     samples = [
         ("Güvenli (EN)", "Quick sync tomorrow at 10:30", "Hi Deniz, can we move our architecture review to 10:30 AM tomorrow? I updated the slides in our shared folder. Let me know if that works for you. Best, Mert"),
-        ("Kısa Güvenli (EN)", "Weekend coffee?", "Hey! Are you free on Saturday afternoon? Thinking of checking out the new pottery studio near Bahcelievler and grabbing coffee afterwards."),
+        ("Uçuş Onayı (EN)", "Flight Confirmation: Ankara (ESB) to Izmir (ADB) — Jan 18", "Thank you for booking with Anatolian Airlines. Your departure is scheduled for January 18 at 09:45 from Terminal A. Online check-in opens 24 hours prior to departure and cabin baggage allowance is 8 kg. Have a pleasant flight."),
         ("Phishing (EN)", "URGENT: Your Bank Account Has Been Suspended!", "Dear Valued Customer, we detected unauthorized login attempts on your online banking account. Your access will be permanently locked within 24 hours unless you verify your password and card PIN immediately. Click here to restore access: http://192.168.84.21/secure-bank/verify-login"),
         ("Kısa Spear Phish", "Urgent wire transfer needed before 4 PM", "Hi, I am currently in a board meeting and cannot take calls. Please process an urgent $14,500 wire transfer to our new vendor account right away and confirm once sent."),
     ]
@@ -161,8 +166,9 @@ def main():
         ml_vec, _, _ = extract_single_email_features(txt)
         X_s = np.asarray([ml_vec], dtype=np.float32)
         X_t = tfidf.transform([clean_text_for_tfidf(txt)]).toarray().astype(np.float32)
-        X_f = reducer.transform(scaler.transform(np.hstack([X_s, X_t]).astype(np.float32)))
-        z = mlp_binary_logits(clf, X_f)
+        X_sc = scaler.transform(np.hstack([X_s, X_t]).astype(np.float32))
+        X_f = reducer.transform(X_sc) if reducer is not None else X_sc
+        z = extract_binary_logits(clf, X_f, pos_idx)
         p_raw = float(sigmoid(z)[0]) * 100.0
         p_cal = float(calibrated_proba_from_logits(z, temperature, logit_cap)[0]) * 100.0
         print(f"  - {name:<18}: Ham %{p_raw:6.2f}  --->  Kalibre %{p_cal:5.2f}  (z={z[0]:+.2f})")

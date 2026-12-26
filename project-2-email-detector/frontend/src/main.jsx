@@ -9,7 +9,7 @@ const MAX_ZOOM = 1.75;
 const ZOOM_STEP = 0.1;
 
 function initResettableZoom() {
-  const isDesktop = () => window.innerWidth >= 1024;
+  const isDesktop = () => window.screen.width >= 1024;
   let currentZoom = isDesktop() ? DEFAULT_DESKTOP_ZOOM : 1;
 
   const applyZoom = (value) => {
@@ -17,10 +17,8 @@ function initResettableZoom() {
     document.documentElement.style.zoom = String(currentZoom);
   };
 
-  // Sayfa her açıldığında veya yenilendiğinde masaüstünde %125'e sıfırla
   applyZoom(currentZoom);
 
-  // Ctrl + Mouse Tekerleği ile geçici büyütme / küçültme
   window.addEventListener(
     "wheel",
     (e) => {
@@ -32,7 +30,6 @@ function initResettableZoom() {
     { passive: false }
   );
 
-  // Ctrl + (+ / - / 0) klavye kısayolları
   window.addEventListener("keydown", (e) => {
     if (!e.ctrlKey && !e.metaKey) return;
     if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") {
@@ -42,7 +39,7 @@ function initResettableZoom() {
       e.preventDefault();
       applyZoom(currentZoom - ZOOM_STEP);
     } else if (e.key === "0" || e.code === "Numpad0") {
-      e.preventDefault();
+      // preventDefault çağırmıyoruz: Chrome kendi zoom'unu %100'e, biz de sayfa zoom'unu %125'e çekeriz
       applyZoom(isDesktop() ? DEFAULT_DESKTOP_ZOOM : 1);
     }
   });

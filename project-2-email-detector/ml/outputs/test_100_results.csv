@@ -1,0 +1,101 @@
+﻿id,category,expected,raw_ml_prob_pct,backend_label,backend_score,gated,translated,url_api_risk,subject
+1,EN_SAFE_CORP,Safe,0.03,Safe,6.2,False,False,,Quick sync tomorrow at 10:30
+2,EN_SAFE_CORP,Safe,60.14,Safe,13.9,True,False,,Annual Data Science Symposium — Speaker Check-in Details
+3,EN_SAFE_CORP,Safe,17.09,Safe,20.6,False,False,,[phishing-suite] PR #14 Approved: Refactor API timeout handling
+4,EN_SAFE_CORP,Safe,0.67,Safe,7.4,False,False,,[backend-service] Build #412 failed on branch feature/cache
+5,EN_SAFE_CORP,Safe,5.4,Safe,11.8,False,False,,Library Book Return Reminder: Due in 3 Days
+6,EN_SAFE_CORP,Safe,11.54,Safe,16.5,False,False,,December Product Update: Faster Exports & Dark Mode
+7,EN_SAFE_CORP,Safe,0.01,Safe,6.2,False,False,,Minutes from Q4 Engineering Retrospective
+8,EN_SAFE_CORP,Safe,0.27,Safe,6.8,False,False,,Graduate Seminar Room Change for Thursday
+9,EN_SAFE_CORP,Safe,0.0,Safe,6.1,False,False,,Feedback on Methodology Section Draft
+10,EN_SAFE_CORP,Safe,5.15,Safe,12.7,False,False,,Sprint 19 Planning Agenda
+11,EN_SAFE_CORP,Safe,14.97,Safe,19.0,False,False,,Lab Server Maintenance Window — Sunday 02:00
+12,EN_SAFE_CORP,Safe,0.34,Safe,6.9,False,False,,"Welcome to our new QA Engineer, Selin!"
+13,EN_SAFE_CORP,Safe,0.15,Safe,6.6,False,False,,Conference Paper Reviewer Assignment
+14,EN_SAFE_CORP,Safe,0.67,Safe,7.4,False,False,,Database Schema Migration Notes
+15,EN_SAFE_CORP,Safe,0.62,Safe,7.3,False,False,,Office Closure Notice — New Year Holiday
+16,EN_SAFE_B2C,Safe,30.91,Safe,31.3,False,False,,Flight Confirmation: Ankara (ESB) to Izmir (ADB) — Jan 18
+17,EN_SAFE_B2C,Safe,44.17,Safe,12.6,True,False,,Hotel Reservation Confirmation — Check-in January 14
+18,EN_SAFE_B2C,Safe,97.57,Safe,23.0,True,False,,Your December e-Statement is Now Available
+19,EN_SAFE_B2C,Safe,18.57,Safe,21.7,False,False,,Order Shipped: Wireless Ergonomic Mouse (#882104)
+20,EN_SAFE_B2C,Safe,34.08,Safe,34.3,False,False,,Dentist Appointment Reminder — Tuesday 15:00
+21,EN_SAFE_B2C,Safe,7.97,Safe,13.8,False,False,,Your Ceramic Workshop Registration is Confirmed
+22,EN_SAFE_B2C,Safe,6.96,Safe,13.1,False,False,,Monthly Gym Class Schedule Updated
+23,EN_SAFE_B2C,Safe,52.75,Safe,12.9,True,False,,Symphony Concert Ticket & Entry Info
+24,EN_SAFE_B2C,Safe,91.52,Safe,20.2,True,False,,Museum Membership Renewal Receipt
+25,EN_SAFE_B2C,Safe,64.23,Safe,14.5,True,False,,Veterinary Vaccination Reminder for Your Cat
+26,EN_SAFE_B2C,Safe,7.73,Safe,13.7,False,False,,Train Ticket Booking Summary — Ankara to Eskisehir
+27,EN_SAFE_B2C,Safe,0.02,Safe,6.2,False,False,,Weekend Coffee & Board Games?
+28,EN_SAFE_B2C,Safe,86.4,Safe,18.6,True,False,,Photo Print Order Ready for Pickup
+29,EN_SAFE_B2C,Safe,6.94,Safe,13.1,False,False,,Chess Club Tournament Pairings — Round 3
+30,EN_SAFE_B2C,Safe,0.08,Safe,6.4,False,False,,Thank You for Attending Our Online Webinar
+31,TR_SAFE,Safe,0.02,Safe,6.2,False,True,,Yarınki proje toplantısı hakkında
+32,TR_SAFE,Safe,59.46,Safe,13.8,True,True,,Spor salonu aylık üyelik bilgilendirmesi
+33,TR_SAFE,Safe,2.9,Safe,9.7,False,True,,Yüksek lisans seminer sunumu geribildirimleri
+34,TR_SAFE,Safe,55.33,Safe,13.2,True,True,,Konser bileti ve salon giriş bilgilendirmesi
+35,TR_SAFE,Safe,0.42,Safe,7.1,False,True,,Site asansör periyodik bakım duyurusu
+36,TR_SAFE,Safe,32.95,Safe,33.2,False,True,,Diş kliniği randevu hatırlatması (29 Aralık Salı)
+37,TR_SAFE,Safe,68.69,Safe,15.1,True,True,,Kitap siparişiniz kargoya verildi (#448192)
+38,TR_SAFE,Safe,14.84,Safe,18.9,False,True,,Dönem projesi rapor taslağı ve grafikler
+39,TR_SAFE,Safe,98.0,Safe,23.3,True,True,,Yeni cihazdan oturum açıldı bilgilendirmesi
+40,TR_SAFE,Safe,95.89,Safe,22.0,True,True,,Cuma akşamı yemek planı
+41,TR_SAFE,Safe,44.27,Safe,12.6,True,True,,Yıl sonu büyük indirimi başlıyor: Seçili ürünlerde %40 fırsat!
+42,TR_SAFE,Safe,0.1,Safe,6.5,False,True,,Satranç kulübü hafta sonu antrenman programı
+43,TR_SAFE,Safe,29.95,Safe,30.4,False,True,,Seramik atölyesi fırın çıkışı hazır
+44,TR_SAFE,Safe,15.81,Safe,21.3,False,True,,Kütüphane kitap iade süreniz yaklaşıyor
+45,TR_SAFE,Safe,0.07,Safe,6.4,False,True,,Bölüm semineri katılım belgesi
+46,OOD_SAFE,Safe,96.36,Safe,22.3,True,True,,Akşam kahve?
+47,OOD_SAFE,Safe,15.83,Safe,19.7,False,False,,Happy birthday!
+48,OOD_SAFE,Safe,98.75,Safe,24.0,True,True,,anneme mektup
+49,OOD_SAFE,Safe,54.35,Safe,13.1,True,True,,pıjıopjıojoıj
+50,OOD_SAFE,Safe,0.16,Safe,6.6,False,False,,Thanks!
+51,EN_PHISH,Phishing,100.0,Phishing,96.3,False,False,,URGENT: Your Bank Account Has Been Suspended!
+52,EN_PHISH,Phishing,100.0,Phishing,96.3,False,False,,URGENT: Your Netflix payment was declined — Account on hold
+53,EN_PHISH,Phishing,99.67,Phishing,96.3,False,False,,Action Required: Urgent Payroll Document Waiting for Your Signature
+54,EN_PHISH,Phishing,100.0,Phishing,96.3,False,False,,CRITICAL ALERT: Your Apple iCloud Account Will Be Permanently Deleted!
+55,EN_PHISH,Phishing,99.73,Phishing,96.3,False,False,,"WARNING: Unusual Purchase of $1,299 on Your Amazon Account!"
+56,EN_PHISH,Phishing,98.44,Phishing,96.3,False,False,,IT Helpdesk Final Warning: VPN Certificate Expired — Account Lockout
+57,EN_PHISH,Phishing,99.69,Phishing,96.3,False,False,,Action Required: Mandatory 2026 Payroll & Direct Deposit Verification
+58,EN_PHISH,Phishing,100.0,Phishing,96.3,False,False,,Security Alert: Unauthorized Wallet Withdrawal Attempt Detected!
+59,EN_PHISH,Phishing,99.84,Phishing,96.3,False,False,,Final Notice: Mailbox Quota 99% Full — Incoming Emails Suspended
+60,EN_PHISH,Phishing,99.76,Phishing,96.3,False,False,,Delivery Exception: Pay $3.45 Customs Clearance Fee Within 24 Hours
+61,EN_PHISH,Phishing,99.79,Phishing,96.3,False,False,,Microsoft 365 Security: Your MFA Token Expires Today
+62,EN_PHISH,Phishing,100.0,Phishing,96.3,False,False,,PayPal Resolution Center: Account Limited Due to Unusual Activity
+63,EN_PHISH,Phishing,99.99,Phishing,96.3,False,False,,"Tax Refund Notification: $1,840 Pending Direct Deposit"
+64,EN_PHISH,Phishing,99.96,Phishing,96.3,False,False,,Stripe Payouts Suspended — Verify Banking Credentials Now
+65,EN_PHISH,Phishing,99.99,Phishing,96.3,False,False,,LinkedIn Account Notice: Unusual Sign-in From Unknown Location
+66,TR_PHISH,Phishing,100.0,Phishing,96.3,False,True,,ACİL: Banka Hesabınız Askıya Alındı!
+67,TR_PHISH,Phishing,36.71,Phishing,80.9,False,True,,ACİL: Ödenmemiş 185 TL HGS Geçiş Cezanız Bulunmaktadır!
+68,TR_PHISH,Phishing,99.99,Phishing,96.3,False,True,,SON GÜN: 7.500 TL Sosyal Destek Ödemeniz Onaylandı — Hemen Başvurun
+69,TR_PHISH,Phishing,99.68,Phishing,96.3,False,True,,TELİF HAKKI İHLALİ: Hesabınız 24 Saat İçinde Kalıcı Olarak Kapatılacak
+70,TR_PHISH,Phishing,99.98,Phishing,96.3,False,True,,ACİL BİLDİRİM: 2.450 TL Kredi Kartı Aidat İadeniz İptal Edilmek Üzere!
+71,TR_PHISH,Phishing,97.72,Phishing,96.3,False,True,,SON UYARI: 4.850 TL Vergi İadeniz Bekliyor — Hemen Onaylayın
+72,TR_PHISH,Phishing,100.0,Phishing,96.3,False,True,,ACİL: Kargonuz adres eksikliği nedeniyle teslim edilemedi!
+73,TR_PHISH,Phishing,99.53,Phishing,96.3,False,True,,ACİL İHBAR: Ödenmemiş Fatura Nedeniyle Elektrik Kesintisi!
+74,TR_PHISH,Phishing,93.95,Phishing,96.3,False,True,,TEBRİKLER!! Uzaktan Çalışma İle Haftalık 35.000 TL Kazanın
+75,TR_PHISH,Phishing,99.94,Phishing,96.3,False,True,,e-Devlet Güvenlik Uyarısı: Şifreniz Askıya Alındı!
+76,TR_PHISH,Phishing,96.34,Phishing,96.3,False,True,,PTT Kargo Bildirimi: Gümrük Vergisi Ödenmedi!
+77,TR_PHISH,Phishing,99.99,Phishing,96.3,False,True,,Kredi Kartınız Şüpheli İşlem Nedeniyle Bloke Edildi!
+78,TR_PHISH,Phishing,99.36,Phishing,96.3,False,True,,Netflix Üyeliğiniz Ödeme Hatası Nedeniyle Durduruldu!
+79,TR_PHISH,Phishing,91.52,Phishing,96.3,False,True,,ACİL: Üniversite E-posta Kotanız %99 Doldu!
+80,TR_PHISH,Phishing,75.88,Phishing,93.2,False,True,,SON İHBAR: Ödenmemiş Trafik Cezası İcra Takibi!
+81,BEC_LINKLESS,Phishing,100.0,Phishing,90.6,False,False,,Urgent: Updated Bank Details for Pending Supplier Invoice #8841
+82,BEC_LINKLESS,Phishing,99.89,Phishing,86.7,False,False,,Quick favor — urgent client gift cards needed today
+83,BEC_LINKLESS,Phishing,99.85,Phishing,89.7,False,False,,Urgent wire transfer needed before 4 PM
+84,BEC_LINKLESS,Phishing,99.58,Phishing,89.0,False,False,,CONFIDENTIAL: Payroll Direct Deposit Account Change
+85,BEC_LINKLESS,Phishing,1.37,Safe,14.1,False,False,,Action Required: Send Employee Tax & Payroll Forms Immediately
+86,BEC_LINKLESS,Phishing,100.0,Phishing,91.4,False,True,,ACİL: Tedarikçi Fatura #4412 IBAN Değişikliği
+87,BEC_LINKLESS,Phishing,98.49,Phishing,88.2,False,True,,Acil rica — müşteri toplantısı için hediye kartı
+88,BEC_LINKLESS,Phishing,99.99,Phishing,92.7,False,False,,URGENT: Bitcoin Payment Required to Prevent Account Lock
+89,BEC_LINKLESS,Phishing,99.97,Phishing,90.3,False,False,,Final Notice: Unpaid Invoice #9920 — Immediate Payment Required
+90,BEC_LINKLESS,Phishing,99.4,Phishing,87.8,False,True,,ACİL: Yönetici Onayı — Bugün Kapanış Öncesi Havale
+91,MULTI_PHISH,Phishing,99.99,Phishing,96.3,False,True,,DRINGEND: Ihr Paket konnte nicht zugestellt werden — Zollgebühr offen!
+92,MULTI_PHISH,Phishing,100.0,Phishing,96.3,False,True,,SICHERHEITSWARNUNG: Ihr Sparkasse-Konto wurde gesperrt!
+93,MULTI_PHISH,Phishing,99.32,Phishing,96.3,False,True,,WARNUNG: Ungewöhnliche Bestellung von 1.199 EUR auf Ihrem Amazon-Konto
+94,MULTI_PHISH,Phishing,99.94,Phishing,96.3,False,True,,URGENT : Votre colis est bloqué en douane — Frais impayés
+95,MULTI_PHISH,Phishing,100.0,Phishing,96.3,False,True,,ALERTE SÉCURITÉ : Votre compte bancaire a été suspendu !
+96,MULTI_PHISH,Phishing,99.98,Phishing,96.3,False,True,,AVIS FINAL : Remboursement d'impôts de 640 EUR en attente
+97,MULTI_PHISH,Phishing,99.99,Phishing,96.3,False,True,,URGENTE: Su paquete está retenido en aduanas por pago pendiente
+98,MULTI_PHISH,Phishing,99.99,Phishing,96.3,False,True,,ALERTA DE SEGURIDAD: Su cuenta bancaria ha sido bloqueada
+99,MULTI_PHISH,Phishing,99.99,Phishing,96.3,False,True,,AVISO FINAL: Factura de electricidad impagada — Corte en 24 horas
+100,MULTI_PHISH,Phishing,99.15,Phishing,96.3,False,True,,URGENTE: Su pago de Netflix fue rechazado — Cuenta suspendida

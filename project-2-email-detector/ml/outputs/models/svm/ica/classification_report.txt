@@ -2,14 +2,14 @@ Model: Support Vector Machine (SVM) | Veri Temsili: ICA
 ============================================================
               precision    recall  f1-score   support
 
-        safe     0.9329    0.9360    0.9344      3000
-    phishing     0.9358    0.9327    0.9342      3000
+        safe     0.9514    0.9437    0.9476      8637
+    phishing     0.9442    0.9518    0.9480      8637
 
-    accuracy                         0.9343      6000
-   macro avg     0.9343    0.9343    0.9343      6000
-weighted avg     0.9343    0.9343    0.9343      6000
+    accuracy                         0.9478     17274
+   macro avg     0.9478    0.9478    0.9478     17274
+weighted avg     0.9478    0.9478    0.9478     17274
 
-Sensitivity (Recall-Phishing): 0.9327
-Specificity (Recall-Safe)    : 0.9360
-ROC-AUC                      : 0.9827
-Train F1-Macro               : 0.9355 (Gap: +0.0011)
+Sensitivity (Recall-Phishing): 0.9518
+Specificity (Recall-Safe)    : 0.9437
+ROC-AUC                      : 0.9867
+Train F1-Macro               : 0.9481 (Gap: +0.0003)

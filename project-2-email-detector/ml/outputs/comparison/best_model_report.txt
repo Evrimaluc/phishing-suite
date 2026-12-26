@@ -4,27 +4,27 @@ Toplam Deney Sayısı : 40
 
 1) GENEL EN İYİ MODEL (Deploy Edilecek Model):
    Algoritma        : Artificial Neural Network (MLP)
-   Veri Temsili     : PCA (64 boyut)
-   Accuracy         : 0.9613
-   F1-Macro         : 0.9613 (Overfit Gap: +0.0255)
-   Sensitivity/Spec : 0.9637 / 0.9590
-   ROC-AUC          : 0.993
-   Eğitim Süresi    : 1.63 sn
+   Veri Temsili     : Original (2509 boyut)
+   Accuracy         : 0.9797
+   F1-Macro         : 0.9797 (Overfit Gap: +0.0148)
+   Sensitivity/Spec : 0.9792 / 0.9802
+   ROC-AUC          : 0.9976
+   Eğitim Süresi    : 16.09 sn
 
 2) KARAR EŞİĞİ KALİBRASYONU (3-Fold OOF — False Positive Kontrolü):
-   Kalibre Eşik     : 0.76 (Varsayılan: 0.50)
-   Test FP Sayısı   : 123 -> 79
-   Specificity      : 0.959 -> 0.9737
-   Sensitivity      : 0.9637 -> 0.9443
-   Kalibre F1-Macro : 0.959
+   Kalibre Eşik     : 0.85 (Varsayılan: 0.50)
+   Test FP Sayısı   : 171 -> 69
+   Specificity      : 0.9802 -> 0.992
+   Sensitivity      : 0.9792 -> 0.9521
+   Kalibre F1-Macro : 0.972
 
 3) EN İYİ BOYUT İNDİRGENMİŞ MODEL:
    Algoritma        : Artificial Neural Network (MLP)
-   Yöntem           : PCA (64 boyut, %94.71 azaltma)
-   Accuracy         : 0.9613
-   F1-Macro         : 0.9613 (Overfit Gap: +0.0255)
-   ROC-AUC          : 0.993
-   Eğitim Süresi    : 1.63 sn
+   Yöntem           : PCA (64 boyut, %97.45 azaltma)
+   Accuracy         : 0.9723
+   F1-Macro         : 0.9723 (Overfit Gap: +0.0055)
+   ROC-AUC          : 0.9965
+   Eğitim Süresi    : 3.33 sn
 
 Deployment Paketi Konumları:
    - C:\Users\user\Desktop\projeler\Github\phishing-suite\project-2-email-detector\ml\outputs\best_model

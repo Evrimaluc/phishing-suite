@@ -2,14 +2,14 @@ Model: XGBoost | Veri Temsili: ICA
 ============================================================
               precision    recall  f1-score   support
 
-        safe     0.9469    0.9510    0.9489      3000
-    phishing     0.9508    0.9467    0.9487      3000
+        safe     0.9651    0.9580    0.9615      8637
+    phishing     0.9583    0.9654    0.9618      8637
 
-    accuracy                         0.9488      6000
-   macro avg     0.9488    0.9488    0.9488      6000
-weighted avg     0.9488    0.9488    0.9488      6000
+    accuracy                         0.9617     17274
+   macro avg     0.9617    0.9617    0.9617     17274
+weighted avg     0.9617    0.9617    0.9617     17274
 
-Sensitivity (Recall-Phishing): 0.9467
-Specificity (Recall-Safe)    : 0.9510
-ROC-AUC                      : 0.9890
-Train F1-Macro               : 0.9718 (Gap: +0.0230)
+Sensitivity (Recall-Phishing): 0.9654
+Specificity (Recall-Safe)    : 0.9580
+ROC-AUC                      : 0.9937
+Train F1-Macro               : 0.9700 (Gap: +0.0083)

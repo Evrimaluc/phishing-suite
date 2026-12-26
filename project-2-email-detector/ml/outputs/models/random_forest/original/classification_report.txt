@@ -2,14 +2,14 @@ Model: Random Forest | Veri Temsili: Original
 ============================================================
               precision    recall  f1-score   support
 
-        safe     0.9535    0.9230    0.9380      3000
-    phishing     0.9254    0.9550    0.9400      3000
+        safe     0.9684    0.9306    0.9492      8637
+    phishing     0.9333    0.9697    0.9511      8637
 
-    accuracy                         0.9390      6000
-   macro avg     0.9394    0.9390    0.9390      6000
-weighted avg     0.9394    0.9390    0.9390      6000
+    accuracy                         0.9502     17274
+   macro avg     0.9508    0.9502    0.9501     17274
+weighted avg     0.9508    0.9502    0.9501     17274
 
-Sensitivity (Recall-Phishing): 0.9550
-Specificity (Recall-Safe)    : 0.9230
-ROC-AUC                      : 0.9876
-Train F1-Macro               : 0.9656 (Gap: +0.0266)
+Sensitivity (Recall-Phishing): 0.9697
+Specificity (Recall-Safe)    : 0.9306
+ROC-AUC                      : 0.9921
+Train F1-Macro               : 0.9625 (Gap: +0.0123)

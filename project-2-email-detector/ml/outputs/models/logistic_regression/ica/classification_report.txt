@@ -2,14 +2,14 @@ Model: Logistic Regression | Veri Temsili: ICA
 ============================================================
               precision    recall  f1-score   support
 
-        safe     0.9321    0.9377    0.9349      3000
-    phishing     0.9373    0.9317    0.9345      3000
+        safe     0.9505    0.9441    0.9473      8637
+    phishing     0.9445    0.9508    0.9476      8637
 
-    accuracy                         0.9347      6000
-   macro avg     0.9347    0.9347    0.9347      6000
-weighted avg     0.9347    0.9347    0.9347      6000
+    accuracy                         0.9474     17274
+   macro avg     0.9475    0.9474    0.9474     17274
+weighted avg     0.9475    0.9474    0.9474     17274
 
-Sensitivity (Recall-Phishing): 0.9317
-Specificity (Recall-Safe)    : 0.9377
-ROC-AUC                      : 0.9832
-Train F1-Macro               : 0.9353 (Gap: +0.0007)
+Sensitivity (Recall-Phishing): 0.9508
+Specificity (Recall-Safe)    : 0.9441
+ROC-AUC                      : 0.9873
+Train F1-Macro               : 0.9481 (Gap: +0.0007)
