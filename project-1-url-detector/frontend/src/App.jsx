@@ -159,7 +159,7 @@ export default function App() {
           <path d="M1196 444 Q1196 460 1212 460 Q1196 460 1196 476 Q1196 460 1180 460 Q1196 460 1196 444 Z" fill="currentColor" opacity="0.85" />
         </svg>
       </div>
-      
+
       <Header health={health} />
 
       <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-12 flex flex-col gap-gutter-xl">
@@ -306,9 +306,8 @@ export default function App() {
           </div>
           <div className="flex items-center gap-2">
             <span
-              className={`inline-block w-2.5 h-2.5 rounded-full ${
-                isOnline ? "bg-success" : "bg-light-secondary"
-              }`}
+              className={`inline-block w-2.5 h-2.5 rounded-full ${isOnline ? "bg-success" : "bg-light-secondary"
+                }`}
               aria-hidden="true"
             />
             <span className="font-label text-sm font-medium text-light-on-surface-variant">
