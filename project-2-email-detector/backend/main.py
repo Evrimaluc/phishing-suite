@@ -213,6 +213,7 @@ def predict_email(req: EmailPredictRequest):
         "language": {
             "detected": tr_info["detected_lang"],
             "translated_to_en": tr_info["translated"],
+            "translation_error": tr_info["translation_error"],
         },
         "latency_ms": latency_ms,
         "model": f"{MODEL_META['model_name']} ({MODEL_META['reduction_method']} — {MODEL_META['n_features_used']}D)",

@@ -27,6 +27,24 @@ services:
       - "8001:8001"
     networks:
       - phishing-net
+  
+  email-api:
+    build:
+      context: ../project-2-email-detector/backend
+      dockerfile: Dockerfile
+    container_name: phishing-email-api
+    restart: unless-stopped
+    depends_on:
+      - phishing-mongo
+    environment:
+      - SERVER_NODE=cloudevolution-home-server
+      - MONGO_URI=mongodb://phishing-mongo:27017/phishing_db
+      - MONGO_DB_NAME=phishing_db
+      - CORS_ORIGINS=*
+    ports:
+      - "8002:8002"
+    networks:
+      - phishing-net
 
 volumes:
   phishing_mongo_data:

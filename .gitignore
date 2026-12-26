@@ -26,9 +26,18 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Canlı backend artifact'ları MUTLAKA repoda tutulsun
 !project-1-url-detector/backend/artifacts/
 !project-1-url-detector/backend/artifacts/**
+!project-2-email-detector/backend/artifacts/
+!project-2-email-detector/backend/artifacts/**
 
 top-1m.csv
 
 phishing_email.csv
+
+# Büyük ham veri setleri ve ara ML matrisleri
+**/ml/*.csv
+**/ml/outputs/preprocessed/
+**/ml/outputs/models/**/*.joblib
+
