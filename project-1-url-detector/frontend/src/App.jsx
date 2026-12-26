@@ -163,16 +163,33 @@ export default function App() {
       <Header health={health} />
 
       <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-12 flex flex-col gap-gutter-xl">
-{/* Hero Heading */}
-<div className="flex flex-col gap-2">
-          <h1 className="font-headline text-3xl sm:text-4xl font-bold text-light-on-surface tracking-tight">
-            URL Tehdit Analizi
-          </h1>
-          <p className="font-body text-base sm:text-lg text-light-on-surface-variant max-w-2xl leading-relaxed">
-            Şüpheli bağlantıları ziyaret etmeden önce oltalama, zararlı yazılım ve site tahribatı risklerine karşı gerçek zamanlı olarak inceleyin.
-          </p>
-        </div>
+        {/* Hero Heading */}
+        <section
+          aria-label="URL Tehdit Analizi"
+          className="relative overflow-hidden rounded-2xl bg-light-primary text-light-on-primary border border-gold-accent/45 border-t-2 border-t-gold-accent/85 p-6 sm:p-8 shadow-lg"
+        >
+          <svg
+            className="pointer-events-none absolute -right-4 -bottom-10 w-44 h-44 text-gold-accent opacity-20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.9"
+            aria-hidden="true"
+          >
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" />
+          </svg>
 
+          <div className="relative z-10 flex flex-col gap-2 max-w-2xl">
+            <h1 className="font-headline text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              URL Tehdit Analizi
+            </h1>
+            <p className="font-body text-sm sm:text-base text-white/80 leading-relaxed">
+              Şüpheli bağlantıları ziyaret etmeden önce oltalama, zararlı yazılım ve site tahribatı
+              risklerine karşı gerçek zamanlı olarak inceleyin.
+            </p>
+          </div>
+        </section>
+        
         {/* URL Input Card */}
         <section className="bg-light-surface-container-lowest/95 backdrop-blur-sm border border-light-outline-variant border-t-2 border-t-gold-accent/75 rounded-xl p-6 sm:p-8 shadow-md flex flex-col gap-6">
           <div className="flex items-center gap-3 border-b border-gold-accent/35 pb-4">

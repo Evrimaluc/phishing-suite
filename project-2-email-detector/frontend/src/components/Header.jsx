@@ -26,14 +26,14 @@ export default function Header() {
               href={APP_LINKS.portalUrl}
               className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-base sm:text-lg font-semibold transition-colors duration-state-change ease-state-change"
             >
-              Portal
+              Anasayfa
             </a>
           ) : (
             <span
               title="Yakında"
               className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-lg text-light-outline font-label text-base sm:text-lg font-semibold cursor-not-allowed opacity-55"
             >
-              Portal
+              Anasayfa
             </span>
           )}
 
