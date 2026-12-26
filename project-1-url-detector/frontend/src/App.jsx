@@ -156,7 +156,7 @@ export default function App() {
             {APP_LINKS.portalUrl && (
               <a
                 href={APP_LINKS.portalUrl}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-light-surface-container-lowest/95 text-light-on-surface border border-light-outline-variant shadow-sm font-label text-base font-medium transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-light-surface-container-lowest/95 text-light-on-surface border border-light-outline-variant border-t-2 border-t-gold-accent/70 shadow-sm font-label text-base font-medium transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
               >
                 <span className="material-symbols-outlined text-xl" aria-hidden="true">
                   arrow_back
@@ -176,9 +176,9 @@ export default function App() {
         </div>
 
         {/* URL Input Card */}
-        <section className="bg-light-surface-container-lowest/95 backdrop-blur-sm border border-light-outline-variant border-t-2 border-t-gold-accent/70 rounded-xl p-6 sm:p-8 shadow-md flex flex-col gap-6">
-          <div className="flex items-center gap-3 border-b border-light-outline-variant pb-4">
-            <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-pine-tint text-light-primary">
+        <section className="bg-light-surface-container-lowest/95 backdrop-blur-sm border border-light-outline-variant border-t-2 border-t-gold-accent/75 rounded-xl p-6 sm:p-8 shadow-md flex flex-col gap-6">
+          <div className="flex items-center gap-3 border-b border-gold-accent/35 pb-4">
+            <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-pine-tint text-light-primary border border-gold-accent/30">
               <span className="material-symbols-outlined text-2xl" aria-hidden="true">
                 travel_explore
               </span>
@@ -210,7 +210,7 @@ export default function App() {
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="https://ornek-alan-adi.com/giris"
-                  className="w-full pl-11 pr-4 py-3.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-base text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-base text-light-on-surface placeholder:text-light-on-surface-variant focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/25 focus:outline-none"
                 />
               </div>
             </label>
@@ -230,7 +230,7 @@ export default function App() {
           {error && (
             <div
               role="alert"
-              className="p-4 rounded-lg bg-light-error-container text-light-on-error-container border border-light-secondary/30 font-body text-base flex items-center gap-2.5"
+              className="p-4 rounded-lg bg-light-error-container text-light-on-error-container border border-light-secondary/30 border-t-2 border-t-gold-accent/70 font-body text-base flex items-center gap-2.5"
             >
               <span className="material-symbols-outlined text-xl" aria-hidden="true">
                 error
@@ -240,11 +240,11 @@ export default function App() {
           )}
 
           {/* Neutral Stacked Sample Presets */}
-          <div className="flex flex-col gap-2.5 pt-2 border-t border-light-outline-variant/60">
+          <div className="flex flex-col gap-2.5 pt-4 border-t border-gold-accent/35">
             <span className="font-label text-sm font-semibold text-light-on-surface-variant">
               Örnek Test Bağlantıları
             </span>
-            <div className="flex flex-col divide-y divide-light-outline-variant/60 rounded-lg border border-light-outline-variant bg-light-surface-container-low/50 overflow-hidden">
+            <div className="flex flex-col divide-y divide-gold-accent/25 rounded-lg border border-gold-accent/35 bg-light-surface-container-low/50 overflow-hidden">
               {PRESETS.map((p) => (
                 <button
                   key={p.url}
@@ -276,14 +276,14 @@ export default function App() {
       </main>
 
       {/* Clean Footer */}
-      <footer className="relative z-10 w-full border-t border-light-outline-variant bg-light-surface-container-lowest/90">
+      <footer className="relative z-10 w-full border-t-2 border-t-gold-accent/60 bg-light-surface-container-lowest/90">
         <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <img
               src="/fish-logo.png"
               alt=""
               aria-hidden="true"
-              className="w-6 h-6 object-contain mix-blend-multiply"
+              className="w-7 h-7 object-contain mix-blend-multiply"
             />
             <p className="font-body text-base font-medium text-light-on-surface-variant">
               Is It Phishing? • URL Tehdit Analizi
