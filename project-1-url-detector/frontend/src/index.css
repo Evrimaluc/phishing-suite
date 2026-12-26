@@ -13,3 +13,9 @@
   direction: ltr;
   vertical-align: middle;
 }
+
+@media (min-width: 1024px) {
+  html {
+    zoom: 1.25;
+  }
+}
