@@ -1,41 +1,24 @@
 import { APP_LINKS } from "../services/api";
 
-export default function Header({ health }) {
-  const isOnline = health?.status === "ok" && health?.model_loaded;
-
+export default function Header() {
   return (
     <header className="w-full border-t-2 border-t-gold-accent border-b border-b-gold-accent/45 bg-light-surface-container-lowest/95 backdrop-blur-md sticky top-0 z-20">
       <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-3.5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
-          <a
-            href={APP_LINKS.portalUrl || "#top"}
-            className="flex items-center gap-2.5 sm:gap-3.5 text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg shrink-0"
-          >
-            <span className="shrink-0 aspect-square inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-[14px] bg-white border border-gold-accent/60 overflow-hidden p-0">
-              <img
-                src="/fish-logo.png"
-                alt="Is It Phishing? logosu"
-                className="block w-full h-full object-cover scale-[1.14] brightness-[1.06] contrast-[1.18]"
-              />
-            </span>
-            <span className="font-headline text-xl sm:text-3xl font-bold text-light-on-surface tracking-tight leading-none whitespace-nowrap">
-              Is It Phishing?
-            </span>
-          </a>
-
-          <span
-            role="status"
-            className="shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-gold-accent/35 font-label text-xs sm:text-sm font-medium whitespace-nowrap"
-          >
-            <span
-              className={`inline-block w-2 h-2 rounded-full ${
-                isOnline ? "bg-success" : "bg-light-tertiary"
-              }`}
-              aria-hidden="true"
+        <a
+          href={APP_LINKS.portalUrl || "#top"}
+          className="flex items-center gap-2.5 sm:gap-3.5 text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg shrink-0"
+        >
+          <span className="shrink-0 aspect-square inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-[14px] bg-white border border-gold-accent/60 overflow-hidden p-0">
+            <img
+              src="/fish-logo.png"
+              alt="Is It Phishing? logosu"
+              className="block w-full h-full object-cover scale-[1.14] brightness-[1.06] contrast-[1.18]"
             />
-            <span>{isOnline ? "Sistem Çevrimiçi" : "Bağlanıyor"}</span>
           </span>
-        </div>
+          <span className="font-headline text-2xl sm:text-3xl font-bold text-light-on-surface tracking-tight leading-none whitespace-nowrap">
+            Is It Phishing?
+          </span>
+        </a>
 
         <nav aria-label="Ana menü" className="flex items-center gap-1.5 sm:gap-2">
           {APP_LINKS.portalUrl ? (
