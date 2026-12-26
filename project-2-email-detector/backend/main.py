@@ -57,6 +57,23 @@ REDUCER = joblib.load(ARTIFACTS_DIR / "reducer.joblib") if MODEL_META.get("has_r
 CLASSES = list(LABEL_ENCODER.classes_)
 PHISHING_IDX = CLASSES.index("phishing") if "phishing" in CLASSES else 1
 DECISION_THRESHOLD = float(MODEL_META.get("decision_threshold", 0.76))
+PROB_CAL = MODEL_META.get("probability_calibration", {})
+CAL_TEMPERATURE = float(PROB_CAL.get("temperature", 1.0))
+CAL_LOGIT_CAP = float(PROB_CAL.get("logit_cap", 0.0))
+
+
+def _predict_calibrated_phishing_prob(X_final: np.ndarray) -> float:
+    if hasattr(MODEL, "coefs_") and CAL_TEMPERATURE > 1.0 and CAL_LOGIT_CAP > 0.0:
+        a = np.asarray(X_final, dtype=np.float64)
+        for W, b in zip(MODEL.coefs_[:-1], MODEL.intercepts_[:-1]):
+            a = np.maximum(0.0, a @ W + b)
+        z = float((a @ MODEL.coefs_[-1] + MODEL.intercepts_[-1]).ravel()[0])
+        bounded_z = CAL_LOGIT_CAP * float(np.tanh(z / CAL_LOGIT_CAP))
+        prob = 1.0 / (1.0 + float(np.exp(-np.clip(bounded_z / CAL_TEMPERATURE, -60.0, 60.0))))
+        return float(np.clip(prob, 0.01, 0.99))
+
+    proba = MODEL.predict_proba(X_final)[0]
+    return float(np.clip(proba[PHISHING_IDX], 0.01, 0.99))
 
 # MongoDB bağlantısı (ev sunucusu Docker MongoDB — geçici kesintide API'yi düşürmez)
 scans_collection = None
@@ -106,7 +123,7 @@ def _build_explainable_decision(phish_prob: float, risk_factors: list[str]) -> d
         label_tr = "Yüksek Risk (Phishing)"
         is_phishing = True
         risk_score = raw_score
-    elif phish_prob >= 0.65 or (phish_prob >= 0.35 and len(risk_factors) >= 2):
+    elif phish_prob >= max(0.48, DECISION_THRESHOLD - 0.12) or (phish_prob >= 0.30 and len(risk_factors) >= 2):
         risk_level = "medium"
         label = "Suspicious"
         label_tr = "Şüpheli"
@@ -188,8 +205,7 @@ def predict_email(req: EmailPredictRequest):
     X_scaled = SCALER.transform(X_full).astype(np.float32)
     X_final = REDUCER.transform(X_scaled).astype(np.float32) if REDUCER is not None else X_scaled
 
-    proba = MODEL.predict_proba(X_final)[0]
-    phish_prob = float(proba[PHISHING_IDX])
+    phish_prob = _predict_calibrated_phishing_prob(X_final)
     safe_prob = float(1.0 - phish_prob)
 
     decision = _build_explainable_decision(phish_prob, risk_factors)

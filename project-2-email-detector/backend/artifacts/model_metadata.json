@@ -12,7 +12,7 @@
     "safe",
     "phishing"
   ],
-  "decision_threshold": 0.76,
+  "decision_threshold": 0.71,
   "calibration_method": "3fold_oof_f0.5_min_recall_0.92",
   "metrics": {
     "accuracy": 0.9613,
@@ -37,5 +37,16 @@
     "f_beta": 0.967,
     "false_positives": 79,
     "false_negatives": 167
+  },
+  "probability_calibration": {
+    "method": "oof_temperature_scaling_with_tanh_logit_bound",
+    "temperature": 1.3205,
+    "logit_cap": 25.2394,
+    "raw_test_log_loss": 0.1173,
+    "calibrated_test_log_loss": 0.1055,
+    "raw_test_brier": 0.0301,
+    "calibrated_test_brier": 0.0294,
+    "raw_test_ece": 0.0165,
+    "calibrated_test_ece": 0.0086
   }
 }
