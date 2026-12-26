@@ -12,21 +12,32 @@ import {
 
 const PRESETS = [
   {
-    label: "paypal-secure-login.verify...",
-    url: "http://paypal-secure-login.verify-account-update.com/webscr?cmd=login",
+    label: "Güvenli • google.com",
+    url: "https://www.google.com",
+    variant: "safe",
+  },
+  {
+    label: "Oltalama • support.apple.com.account-...",
+    url: "https://support.apple.com.account-unlock-id.net/verify",
     variant: "risk",
   },
   {
-    label: "192.168.1.45/update.exe",
+    label: "Zararlı Yazılım • 192.168.1.45/update.exe",
     url: "http://192.168.1.45/wp-content/admin/update.exe",
     variant: "risk",
   },
   {
-    label: "turkiye.gov.tr",
-    url: "https://www.turkiye.gov.tr",
-    variant: "safe",
+    label: "Site Tahribatı • local-sports-club.org/index.php",
+    url: "http://www.local-sports-club.org/index.php?option=com_users&view=profile&id=12",
+    variant: "warning",
   },
 ];
+
+const PRESET_STYLES = {
+  safe: "bg-success-container text-on-success-container",
+  risk: "bg-light-secondary-container text-light-on-secondary-container",
+  warning: "bg-gold-tint text-light-on-tertiary-container border border-gold-accent/40",
+};
 
 export default function App() {
   const [urlInput, setUrlInput] = useState("");
@@ -236,7 +247,7 @@ export default function App() {
             </div>
           )}
 
-          {/* Sample Presets */}
+          {/* 4-Class Verified Sample Presets */}
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <span className="font-label text-sm font-medium text-light-on-surface-variant">
               Hızlı dene:
@@ -247,10 +258,8 @@ export default function App() {
                 type="button"
                 disabled={loading}
                 onClick={() => handlePreset(p.url)}
-                className={`px-3.5 py-1.5 rounded-full font-mono text-sm hover:opacity-90 transition-opacity duration-state-change ${
-                  p.variant === "safe"
-                    ? "bg-success-container text-on-success-container"
-                    : "bg-light-secondary-container text-light-on-secondary-container"
+                className={`px-3.5 py-1.5 rounded-full font-mono text-xs sm:text-sm hover:opacity-90 transition-opacity duration-state-change ${
+                  PRESET_STYLES[p.variant] || PRESET_STYLES.risk
                 }`}
               >
                 {p.label}

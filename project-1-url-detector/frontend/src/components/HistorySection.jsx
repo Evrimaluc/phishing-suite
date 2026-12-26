@@ -14,7 +14,7 @@ export default function HistorySection({ history, onSelectUrl }) {
               </span>
             </span>
             <h2 className="font-title text-title-lg text-light-on-surface">
-              Son Taramalar (MongoDB)
+              Son Taramalar
             </h2>
           </div>
           <span className="font-mono text-mono-sm text-light-on-surface-variant">
