@@ -6,7 +6,6 @@ import EducationalSection from "./components/EducationalSection.jsx";
 import {
   APP_LINKS,
   fetchHealth,
-  fetchModelInfo,
   fetchHistory,
   predictUrl,
 } from "./services/api.js";
@@ -35,7 +34,6 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [health, setHealth] = useState(null);
-  const [modelInfo, setModelInfo] = useState(null);
   const [history, setHistory] = useState([]);
 
   const loadHistory = useCallback(async () => {
@@ -75,13 +73,8 @@ export default function App() {
       .then(setHealth)
       .catch(() => setHealth({ status: "offline", model_loaded: false, db_connected: false }));
 
-    fetchModelInfo()
-      .then(setModelInfo)
-      .catch(() => {});
-
     loadHistory();
 
-    // Portaldan (Proje 3) ?url=... veya ?input=... ile gelindiyse otomatik analiz et
     const params = new URLSearchParams(window.location.search);
     const incoming = params.get("url") || params.get("input");
     if (incoming) {
@@ -155,84 +148,66 @@ export default function App() {
 
       <Header health={health} />
 
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
-        {/* Contextual Breadcrumb & Endpoint Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-md">
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-10 flex flex-col gap-gutter-xl">
+        {/* Hero Heading */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
             {APP_LINKS.portalUrl && (
               <a
                 href={APP_LINKS.portalUrl}
-                className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest/95 text-light-on-surface border border-light-outline-variant shadow-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-light-surface-container-lowest/95 text-light-on-surface border border-light-outline-variant shadow-sm font-label text-base font-medium transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
               >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                <span className="material-symbols-outlined text-xl" aria-hidden="true">
                   arrow_back
                 </span>
                 <span>Portala Dön</span>
               </a>
             )}
-            <div>
-              <h1 className="font-headline text-headline-lg text-light-on-surface">
-                URL Analiz Et
+            <div className="flex flex-col gap-1">
+              <h1 className="font-headline text-3xl sm:text-4xl font-bold text-light-on-surface tracking-tight">
+                URL Güvenlik Analizi
               </h1>
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                Proje A • 525 Öznitelikli Makine Öğrenmesi URL Tehdit Taraması
-                {modelInfo?.metrics?.f1_macro
-                  ? ` (F1: ${(modelInfo.metrics.f1_macro * 100).toFixed(2)}%)`
-                  : ""}
+              <p className="font-body text-base sm:text-lg text-light-on-surface-variant">
+                Bağlantılara tıklamadan önce oltalama, zararlı yazılım ve tahribat risklerini anında kontrol edin.
               </p>
             </div>
           </div>
-
-          <span className="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-pine-tint text-light-primary border border-light-outline-variant font-mono text-mono-sm">
-            <span
-              className={`inline-block w-2 h-2 rounded-full ${
-                isOnline ? "bg-success" : "bg-light-secondary"
-              }`}
-              aria-hidden="true"
-            />
-            <span>{APP_LINKS.apiHostLabel}</span>
-          </span>
         </div>
 
         {/* URL Input Card */}
-        <section className="bg-light-surface-container-lowest/95 backdrop-blur-sm border border-light-outline-variant border-t-2 border-t-gold-accent/70 rounded-xl p-gutter-xl shadow-md flex flex-col gap-gutter-lg">
-          <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
-            <div className="flex items-center gap-gutter-sm">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-pine-tint text-light-primary">
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  travel_explore
-                </span>
+        <section className="bg-light-surface-container-lowest/95 backdrop-blur-sm border border-light-outline-variant border-t-2 border-t-gold-accent/70 rounded-xl p-6 sm:p-8 shadow-md flex flex-col gap-6">
+          <div className="flex items-center gap-3 border-b border-light-outline-variant pb-4">
+            <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-pine-tint text-light-primary">
+              <span className="material-symbols-outlined text-2xl" aria-hidden="true">
+                travel_explore
               </span>
-              <span className="font-title text-title-md text-light-on-surface">
-                Bağlantı Tarama Motoru
-              </span>
-            </div>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">
-              25 Lexical • 500 TF-IDF • {modelInfo?.model_name || "XGBoost"}
             </span>
+            <h2 className="font-headline text-xl sm:text-2xl font-bold text-light-on-surface">
+              Bağlantı Tarama Motoru
+            </h2>
           </div>
 
           <form
             onSubmit={handleSubmit}
-            className="flex flex-col md:flex-row items-stretch md:items-end gap-gutter-md"
+            className="flex flex-col md:flex-row items-stretch md:items-end gap-4"
           >
-            <label className="flex-1 flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-lg text-light-on-surface">
+            <label className="flex-1 flex flex-col gap-2">
+              <span className="font-label text-base font-semibold text-light-on-surface">
                 İncelenecek Bağlantı (URL)
               </span>
               <div className="relative flex items-center">
                 <span
-                  className="absolute left-gutter-md text-light-on-surface-variant pointer-events-none"
+                  className="absolute left-3.5 text-light-on-surface-variant pointer-events-none"
                   aria-hidden="true"
                 >
-                  <span className="material-symbols-outlined text-title-lg">link</span>
+                  <span className="material-symbols-outlined text-xl">link</span>
                 </span>
                 <input
                   type="text"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="https://ornek-baglanti.com/giris"
-                  className="w-full pl-11 pr-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-base text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
                 />
               </div>
             </label>
@@ -240,9 +215,9 @@ export default function App() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-light-primary text-light-on-primary font-label text-base sm:text-lg font-semibold transition-colors duration-state-change ease-state-change hover:bg-light-primary-container disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 shrink-0"
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              <span className="material-symbols-outlined text-xl" aria-hidden="true">
                 {loading ? "progress_activity" : "search_check"}
               </span>
               <span>{loading ? "Analiz Ediliyor..." : "URL Analiz Et"}</span>
@@ -252,9 +227,9 @@ export default function App() {
           {error && (
             <div
               role="alert"
-              className="p-gutter-md rounded-md bg-light-error-container text-light-on-error-container border border-light-secondary/30 font-body text-body-md flex items-center gap-gutter-sm"
+              className="p-4 rounded-lg bg-light-error-container text-light-on-error-container border border-light-secondary/30 font-body text-base flex items-center gap-2.5"
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              <span className="material-symbols-outlined text-xl" aria-hidden="true">
                 error
               </span>
               <span>{error}</span>
@@ -262,9 +237,9 @@ export default function App() {
           )}
 
           {/* Sample Presets */}
-          <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              Örnek test bağlantıları:
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <span className="font-label text-sm font-medium text-light-on-surface-variant">
+              Hızlı dene:
             </span>
             {PRESETS.map((p) => (
               <button
@@ -272,7 +247,7 @@ export default function App() {
                 type="button"
                 disabled={loading}
                 onClick={() => handlePreset(p.url)}
-                className={`px-gutter-md py-gutter-xs rounded-full font-mono text-mono-sm hover:opacity-90 transition-opacity duration-state-change ${
+                className={`px-3.5 py-1.5 rounded-full font-mono text-sm hover:opacity-90 transition-opacity duration-state-change ${
                   p.variant === "safe"
                     ? "bg-success-container text-on-success-container"
                     : "bg-light-secondary-container text-light-on-secondary-container"
@@ -287,30 +262,28 @@ export default function App() {
         {/* Live ML Analysis Result */}
         <ResultSection result={result} />
 
-        {/* Live MongoDB Recent Scans */}
+        {/* Live Recent Scans */}
         <HistorySection history={history} onSelectUrl={handlePreset} />
 
         {/* Educational Guide */}
         <EducationalSection />
       </main>
 
-      {/* Shared App Shell Footer */}
+      {/* Clean Footer */}
       <footer className="relative z-10 w-full border-t border-light-outline-variant bg-light-surface-container-lowest/90">
-        <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
-          <p className="font-body text-body-md text-light-on-surface-variant">
-            is it phishing • URL Tehdit Analizi (Proje A)
+        <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-5 flex flex-wrap items-center justify-between gap-4">
+          <p className="font-body text-base font-medium text-light-on-surface-variant">
+            SafeToClick • Bağlantı Güvenlik Analizi
           </p>
-          <div className="flex items-center gap-gutter-sm">
+          <div className="flex items-center gap-2">
             <span
-              className={`inline-block w-2 h-2 rounded-full ${
+              className={`inline-block w-2.5 h-2.5 rounded-full ${
                 isOnline ? "bg-success" : "bg-light-secondary"
               }`}
               aria-hidden="true"
             />
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">
-              {isOnline
-                ? `${health.node} • ${health.db_connected ? "MongoDB Aktif" : "DB Pasif"}`
-                : "API Bağlantısı Kontrol Ediliyor..."}
+            <span className="font-label text-sm font-medium text-light-on-surface-variant">
+              {isOnline ? "Servis Aktif" : "Bağlantı Kontrol Ediliyor..."}
             </span>
           </div>
         </div>

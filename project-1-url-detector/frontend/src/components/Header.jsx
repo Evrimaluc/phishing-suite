@@ -4,53 +4,53 @@ export default function Header({ health }) {
   const isOnline = health?.status === "ok" && health?.model_loaded;
 
   return (
-    <header className="w-full border-t-2 border-t-gold-accent border-b border-b-gold-accent/35 bg-light-surface-container-lowest/90 backdrop-blur-md sticky top-0 z-20">
-      <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-        <div className="flex items-center gap-gutter-md">
+    <header className="w-full border-t-2 border-t-gold-accent border-b border-b-gold-accent/35 bg-light-surface-container-lowest/95 backdrop-blur-md sticky top-0 z-20">
+      <div className="max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
           <a
             href={APP_LINKS.portalUrl || "#top"}
-            className="flex items-center gap-gutter-sm text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md"
+            className="flex items-center gap-3 text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md"
           >
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary text-gold-mist border border-gold-accent/50 shadow-sm">
+            <span className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-light-primary text-gold-mist border border-gold-accent/50 shadow-sm">
               <span
-                className="material-symbols-outlined text-title-lg"
+                className="material-symbols-outlined text-2xl"
                 style={{ fontVariationSettings: "'FILL' 1" }}
                 aria-hidden="true"
               >
                 shield_lock
               </span>
             </span>
-            <span className="font-headline text-title-lg text-light-on-surface tracking-tight">
-              is it phishing
+            <span className="font-headline text-2xl sm:text-3xl font-bold text-light-on-surface tracking-tight leading-none">
+              SafeToClick
             </span>
           </a>
 
           <span
             role="status"
-            className="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-gold-tint text-light-on-tertiary-container border border-gold-accent/40 font-label text-label-sm"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-tint text-light-on-tertiary-container border border-gold-accent/40 font-label text-sm font-medium"
           >
             <span
-              className="material-symbols-outlined text-body-md text-light-tertiary"
+              className={`inline-block w-2 h-2 rounded-full ${
+                isOnline ? "bg-success" : "bg-light-tertiary"
+              }`}
               aria-hidden="true"
-            >
-              verified_user
-            </span>
-            <span>{isOnline ? `${health.model_name} • Canlı` : "7/24 Koruma"}</span>
+            />
+            <span>{isOnline ? "Aktif" : "Bağlanıyor"}</span>
           </span>
         </div>
 
-        <nav aria-label="Ana menü" className="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+        <nav aria-label="Ana menü" className="flex items-center gap-1.5 sm:gap-2">
           {APP_LINKS.portalUrl ? (
             <a
               href={APP_LINKS.portalUrl}
-              className="px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change"
+              className="px-4 py-2.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-base sm:text-lg font-semibold transition-colors duration-state-change ease-state-change"
             >
               Portal
             </a>
           ) : (
             <span
-              title="Birleştirici portal (Proje 3) yayına alındığında aktif olacak"
-              className="px-gutter-md py-gutter-sm rounded-md text-light-outline font-label text-label-lg cursor-not-allowed opacity-60"
+              title="Yakında"
+              className="px-4 py-2.5 rounded-lg text-light-outline font-label text-base sm:text-lg font-semibold cursor-not-allowed opacity-55"
             >
               Portal
             </span>
@@ -59,7 +59,7 @@ export default function Header({ health }) {
           <a
             href="#top"
             aria-current="page"
-            className="px-gutter-md py-gutter-sm rounded-md bg-pine-tint text-light-primary font-label text-label-lg transition-colors duration-state-change ease-state-change"
+            className="px-4 py-2.5 rounded-lg bg-pine-tint text-light-primary font-label text-base sm:text-lg font-semibold transition-colors duration-state-change ease-state-change"
           >
             URL Analiz Et
           </a>
@@ -67,14 +67,14 @@ export default function Header({ health }) {
           {APP_LINKS.emailAppUrl ? (
             <a
               href={APP_LINKS.emailAppUrl}
-              className="px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change"
+              className="px-4 py-2.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-base sm:text-lg font-semibold transition-colors duration-state-change ease-state-change"
             >
               E-posta Analiz Et
             </a>
           ) : (
             <span
-              title="E-posta modülü (Proje 2) yayına alındığında aktif olacak"
-              className="px-gutter-md py-gutter-sm rounded-md text-light-outline font-label text-label-lg cursor-not-allowed opacity-60"
+              title="Yakında"
+              className="px-4 py-2.5 rounded-lg text-light-outline font-label text-base sm:text-lg font-semibold cursor-not-allowed opacity-55"
             >
               E-posta Analiz Et
             </span>
