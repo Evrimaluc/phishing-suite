@@ -11,13 +11,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-# artifacts/ içindeki ortak modülleri import yoluna ekle
 BASE_DIR = Path(__file__).resolve().parent
 ARTIFACTS_DIR = BASE_DIR / "artifacts"
 sys.path.insert(0, str(ARTIFACTS_DIR))
 
-import autoencoder  # noqa: F401,E402 (joblib yükleme uyumluluğu)
+import autoencoder  # noqa: F401,E402
 from email_extractor import (  # noqa: E402
+    HTML_TAG_PATTERN,
+    IP_URL_PATTERN,
+    SHORTENER_PATTERN,
     clean_text_for_tfidf,
     combine_subject_body,
     extract_single_email_features,
@@ -25,15 +27,15 @@ from email_extractor import (  # noqa: E402
 from translator import translate_to_english_if_needed  # noqa: E402
 
 
-SERVER_NODE = os.getenv("SERVER_NODE", "home-docker-server")
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://mongodb:27017/phishing_db").strip()
+SERVER_NODE = os.getenv("SERVER_NODE", "cloudevolution-home-server")
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://phishing-mongo:27017/phishing_db").strip()
 CORS_ORIGINS = [
     o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()
 ]
 
 app = FastAPI(
     title="Is It Phishing? — Email Threat API",
-    version="1.0.0",
+    version="1.1.0",
 )
 
 app.add_middleware(
@@ -56,7 +58,8 @@ REDUCER = joblib.load(ARTIFACTS_DIR / "reducer.joblib") if MODEL_META.get("has_r
 
 CLASSES = list(LABEL_ENCODER.classes_)
 PHISHING_IDX = CLASSES.index("phishing") if "phishing" in CLASSES else 1
-DECISION_THRESHOLD = float(MODEL_META.get("decision_threshold", 0.76))
+DECISION_THRESHOLD = float(MODEL_META.get("decision_threshold", 0.71))
+
 PROB_CAL = MODEL_META.get("probability_calibration", {})
 CAL_TEMPERATURE = float(PROB_CAL.get("temperature", 1.0))
 CAL_LOGIT_CAP = float(PROB_CAL.get("logit_cap", 0.0))
@@ -75,7 +78,8 @@ def _predict_calibrated_phishing_prob(X_final: np.ndarray) -> float:
     proba = MODEL.predict_proba(X_final)[0]
     return float(np.clip(proba[PHISHING_IDX], 0.01, 0.99))
 
-# MongoDB bağlantısı (ev sunucusu Docker MongoDB — geçici kesintide API'yi düşürmez)
+
+# MongoDB bağlantısı
 scans_collection = None
 if MONGO_URI:
     try:
@@ -96,7 +100,6 @@ class EmailPredictRequest(BaseModel):
 
 
 def _merge_risk_factors(raw_factors: list[str], trans_factors: list[str]) -> list[str]:
-    """Orijinal ve çevrilmiş metindeki risk faktörlerini kategori tekrarı olmadan birleştirir."""
     seen_prefixes = set()
     merged = []
     for factor in raw_factors + trans_factors:
@@ -107,35 +110,69 @@ def _merge_risk_factors(raw_factors: list[str], trans_factors: list[str]) -> lis
     return merged
 
 
-def _build_explainable_decision(phish_prob: float, risk_factors: list[str]) -> dict:
+def _build_explainable_decision(
+    phish_prob: float,
+    risk_factors: list[str],
+    signals: dict,
+) -> dict:
     """
-    Açıklanabilir 3 seviyeli karar katmanı:
-    - Yüksek Risk (Phishing): phish_prob >= DECISION_THRESHOLD (0.76)
-    - Şüpheli (Suspicious)  : phish_prob >= 0.65 veya (phish_prob >= 0.35 ve >=2 risk faktörü)
-    - Güvenli (Safe)        : diğer durumlar
+    Proje 1 ile uyumlu Açıklanabilir Karar Katmanı:
+    - Kalibre ML olasılığı (max 72 puan) + yapısal/dilsel tehdit kanıt ağırlıkları (max 24 puan)
+    - Böylece her oltalama e-postası tekdüze 99/100'e yapışmaz; taşıdığı kanıta göre 72–96 arası ayrışır.
+    - Güvenli: <35 | Şüpheli: 35–67 | Yüksek Risk (Oltalama): >=68 veya ML >= karar eşiği.
     """
-    raw_score = round(phish_prob * 100.0, 2)
+    ml_prob_pct = round(phish_prob * 100.0, 2)
     threshold_pct = round(DECISION_THRESHOLD * 100.0, 1)
 
-    if phish_prob >= DECISION_THRESHOLD:
+    ml_part = 72.0 * phish_prob
+
+    ev = 0.0
+    if signals.get("has_ip_url"):
+        ev += 7.0
+    if signals.get("has_shortener_url"):
+        ev += 6.0
+    if signals.get("html_tag_count", 0) >= 2:
+        ev += 4.5
+    url_count = signals.get("url_count", 0)
+    if url_count >= 2:
+        ev += 2.5
+    elif url_count == 1:
+        ev += 1.5
+
+    ev += min(4.5, signals.get("n_urg", 0) * 2.0)
+    ev += min(5.0, signals.get("n_cred", 0) * 2.0)
+    ev += min(4.5, signals.get("n_fin", 0) * 2.0)
+    ev += min(3.5, signals.get("n_cta", 0) * 2.5)
+    if signals.get("high_caps_or_excl"):
+        ev += 2.0
+    ev = min(24.0, ev)
+
+    rf_count = len(risk_factors)
+    composite = float(np.clip(ml_part + ev, 2.0, 96.0))
+
+    if phish_prob >= DECISION_THRESHOLD or (composite >= 68.0 and rf_count >= 2):
         risk_level = "high"
         label = "Phishing"
         label_tr = "Yüksek Risk (Phishing)"
         is_phishing = True
-        risk_score = raw_score
-    elif phish_prob >= max(0.48, DECISION_THRESHOLD - 0.12) or (phish_prob >= 0.30 and len(risk_factors) >= 2):
+        risk_score = round(max(composite, 72.0), 1)
+    elif (
+        phish_prob >= max(0.58, DECISION_THRESHOLD - 0.12)
+        or (phish_prob >= 0.30 and rf_count >= 2)
+        or (composite >= 42.0 and rf_count >= 1)
+    ):
         risk_level = "medium"
         label = "Suspicious"
         label_tr = "Şüpheli"
         is_phishing = False
-        # Risk faktörü sinyaliyle birlikte 35–75 Şüpheli bandında tutarlı skor
-        risk_score = round(min(threshold_pct - 1.0, max(raw_score, 40.0 + len(risk_factors) * 5.0)), 2)
+        risk_score = round(float(np.clip(composite, 38.0, 67.0)), 1)
     else:
         risk_level = "low"
         label = "Safe"
         label_tr = "Güvenli"
         is_phishing = False
-        risk_score = raw_score
+        safe_cap = composite if rf_count > 0 else min(composite, 34.0)
+        risk_score = round(float(np.clip(safe_cap, 2.0, 34.0)), 1)
 
     return {
         "label": label,
@@ -143,8 +180,18 @@ def _build_explainable_decision(phish_prob: float, risk_factors: list[str]) -> d
         "risk_level": risk_level,
         "is_phishing": is_phishing,
         "risk_score": risk_score,
-        "ml_probability": raw_score,
+        "ml_probability": ml_prob_pct,
         "decision_threshold_pct": threshold_pct,
+    }
+
+
+@app.get("/")
+def root():
+    return {
+        "service": "email-phishing-detector",
+        "status": "running",
+        "health": "/health",
+        "docs": "/docs",
     }
 
 
@@ -178,12 +225,11 @@ def predict_email(req: EmailPredictRequest):
 
     t0 = time.perf_counter()
 
-    # 1) Dil tespiti ve İngilizce dışı dillerde otomatik çeviri
+    # 1) Doğrulanmış 3 sağlayıcılı otomatik çeviri + önbellek
     tr_info = translate_to_english_if_needed(combined_raw)
     model_text = tr_info["model_text"]
 
-    # 2) Yapısal öznitelik + açıklanabilir risk faktörleri
-    # Ham e-postadan URL/HTML/büyük harf/orijinal dil tetikleyicilerini al
+    # 2) Yapısal öznitelikler ve açıklanabilir risk faktörleri
     raw_ml_vec, raw_risk_factors, summary = extract_single_email_features(combined_raw)
 
     if tr_info["translated"]:
@@ -198,7 +244,7 @@ def predict_email(req: EmailPredictRequest):
         ml_vec = raw_ml_vec
         risk_factors = raw_risk_factors
 
-    # 3) TF-IDF (1200) + Yapısal (9) -> 1209 -> StandardScaler -> PCA (64) -> MLP
+    # 3) TF-IDF (1200) + Yapısal (9) -> 1209 -> StandardScaler -> PCA (64) -> Kalibre MLP
     X_struct = np.asarray([ml_vec], dtype=np.float32)
     X_tfidf = TFIDF.transform([clean_text_for_tfidf(model_text)]).toarray().astype(np.float32)
     X_full = np.hstack([X_struct, X_tfidf]).astype(np.float32)
@@ -208,7 +254,21 @@ def predict_email(req: EmailPredictRequest):
     phish_prob = _predict_calibrated_phishing_prob(X_final)
     safe_prob = float(1.0 - phish_prob)
 
-    decision = _build_explainable_decision(phish_prob, risk_factors)
+    signals = {
+        "has_ip_url": bool(IP_URL_PATTERN.search(combined_raw)),
+        "has_shortener_url": bool(SHORTENER_PATTERN.search(combined_raw)),
+        "html_tag_count": len(HTML_TAG_PATTERN.findall(combined_raw)),
+        "url_count": int(summary.get("url_count", 0)),
+        "n_urg": max(raw_ml_vec[3], ml_vec[3]),
+        "n_cred": max(raw_ml_vec[4], ml_vec[4]),
+        "n_fin": max(raw_ml_vec[5], ml_vec[5]),
+        "n_cta": max(raw_ml_vec[6], ml_vec[6]),
+        "high_caps_or_excl": any(
+            ("BÜYÜK HARF" in f or "ünlem" in f) for f in risk_factors
+        ),
+    }
+
+    decision = _build_explainable_decision(phish_prob, risk_factors, signals)
 
     if not risk_factors and decision["risk_level"] == "low":
         risk_factors.append(
@@ -229,13 +289,15 @@ def predict_email(req: EmailPredictRequest):
         "language": {
             "detected": tr_info["detected_lang"],
             "translated_to_en": tr_info["translated"],
+            "provider": tr_info["provider"],
+            "translated_preview": tr_info["translated_preview"],
             "translation_error": tr_info["translation_error"],
         },
         "latency_ms": latency_ms,
         "model": f"{MODEL_META['model_name']} ({MODEL_META['reduction_method']} — {MODEL_META['n_features_used']}D)",
     }
 
-    # 4) MongoDB'ye tarama geçmişi kaydı
+    # 4) MongoDB tarama geçmişi kaydı
     if scans_collection is not None:
         try:
             scans_collection.insert_one({
