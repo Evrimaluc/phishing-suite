@@ -43,7 +43,7 @@ export default function App() {
       id="top"
       className="relative isolate min-h-screen flex flex-col justify-between overflow-x-hidden"
     >
-      {/* Fixed Viewport Gold Gradient & Sparkles */}
+      {/* Fixed Viewport Gold Gradient & Sparkles (Synced with URL & Email Pages) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-ice-blue via-light-surface via-40% to-gold-mist overflow-hidden"
