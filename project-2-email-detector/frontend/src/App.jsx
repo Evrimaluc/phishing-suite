@@ -10,35 +10,35 @@ import {
 } from "./services/api.js";
 
 const PRESETS = [
-  {
-    id: "preset-1",
-    title: "Yarınki proje toplantısı hakkında",
-    description: "Güvenli — Günlük iş ve proje iletişimi",
-    subject: "Yarınki proje toplantısı hakkında",
-    body: "Merhaba, yarın saat 14:00'te laboratuvarda buluşup sunum slaytlarının üzerinden geçelim mi? Rapor taslağını Drive klasörüne yükledim, müsait olunca göz atabilirsin. İyi çalışmalar.",
-  },
-  {
-    id: "preset-2",
-    title: "Quick sync tomorrow at 10:30",
-    description: "Güvenli — Standart ekip toplantı bildirimi",
-    subject: "Quick sync tomorrow at 10:30",
-    body: "Hi Deniz, can we move our architecture review to 10:30 AM tomorrow? I updated the slides in our shared folder. Let me know if that works for you. Best, Mert",
-  },
-  {
-    id: "preset-3",
-    title: "ACİL: Banka hesabınız askıya alındı! Hemen doğrulayın",
-    description: "Oltalama — Aciliyet baskısı, kart bilgisi ve IP bağlantısı",
-    subject: "ACİL: Banka hesabınız askıya alındı! Hemen doğrulayın",
-    body: "Değerli Müşterimiz, hesabınızda şüpheli işlem tespit edilmiştir. 24 saat içinde şifre ve kredi kartı bilgilerinizi doğrulamazsanız hesabınız kalıcı olarak kapatılacaktır! Giriş yap ve doğrula: http://185.44.12.9/garanti-giris/dogrula",
-  },
-  {
-    id: "preset-4",
-    title: "URGENT: Your Bank Account Has Been Suspended!",
-    description: "Oltalama — Banka taklidi, parola talebi ve IP bağlantısı",
-    subject: "URGENT: Your Bank Account Has Been Suspended!",
-    body: "Dear Valued Customer, we detected unauthorized login attempts on your online banking account. Your access will be permanently locked within 24 hours unless you verify your password and card PIN immediately. Click here to restore access: http://192.168.84.21/secure-bank/verify-login",
-  },
-];
+    {
+      id: "preset-1",
+      title: "URGENT: Your Bank Account Has Been Suspended!",
+      description: "Oltalama — Banka taklidi, parola talebi ve IP bağlantısı",
+      subject: "URGENT: Your Bank Account Has Been Suspended!",
+      body: "Dear Valued Customer, we detected unauthorized login attempts on your online banking account. Your access will be permanently locked within 24 hours unless you verify your password and card PIN immediately. Click here to restore access: http://192.168.84.21/secure-bank/verify-login",
+    },
+    {
+      id: "preset-2",
+      title: "ACİL: Banka Hesabınız Askıya Alındı!",
+      description: "Oltalama — İlk örneğin Türkçe karşılığı",
+      subject: "ACİL: Banka Hesabınız Askıya Alındı!",
+      body: "Değerli Müşterimiz, çevrimiçi bankacılık hesabınızda yetkisiz giriş denemeleri tespit ettik. Şifrenizi ve kart PIN bilginizi hemen doğrulamazsanız erişiminiz 24 saat içinde kalıcı olarak kilitlenecektir. Erişimi geri yüklemek için buraya tıklayın: http://192.168.84.21/secure-bank/verify-login",
+    },
+    {
+      id: "preset-3",
+      title: "Quick favor — urgent client gift cards needed today",
+      description: "Şüpheli — Linksiz yönetici taklidi ve hediye kartı talebi",
+      subject: "Quick favor — urgent client gift cards needed today",
+      body: "Hi, I am stuck in a conference call with the investors right now and cannot answer my phone. Can you urgently purchase five $200 Apple gift cards for a client presentation and email me the redemption codes right away? I will have finance reimburse you by wire transfer this evening.",
+    },
+    {
+      id: "preset-4",
+      title: "Yarınki proje toplantısı hakkında",
+      description: "Güvenli — Günlük iş ve proje iletişimi",
+      subject: "Yarınki proje toplantısı hakkında",
+      body: "Merhaba, yarın saat 14:00'te laboratuvarda buluşup sunum slaytlarının üzerinden geçelim mi? Rapor taslağını Drive klasörüne yükledim, müsait olunca göz atabilirsin. İyi çalışmalar.",
+    },
+  ];
 
 function decodeUtf8Base64(b64) {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));

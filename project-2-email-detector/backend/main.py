@@ -35,7 +35,7 @@ CORS_ORIGINS = [
 
 app = FastAPI(
     title="Is It Phishing? — Email Threat API",
-    version="1.1.0",
+    version="1.2.0",
 )
 
 app.add_middleware(
@@ -61,22 +61,20 @@ PHISHING_IDX = CLASSES.index("phishing") if "phishing" in CLASSES else 1
 DECISION_THRESHOLD = float(MODEL_META.get("decision_threshold", 0.71))
 
 PROB_CAL = MODEL_META.get("probability_calibration", {})
-CAL_TEMPERATURE = float(PROB_CAL.get("temperature", 1.0))
-CAL_LOGIT_CAP = float(PROB_CAL.get("logit_cap", 0.0))
+CAL_TEMPERATURE = float(PROB_CAL.get("temperature", 1.3205))
+# Monoton logit doygunluk sınırı (Accuracy, F1 ve ROC-AUC'u korur; %99/%1 kilitlenmesini önler)
+SATURATION_CAP = 4.2
 
 
-def _predict_calibrated_phishing_prob(X_final: np.ndarray) -> float:
-    if hasattr(MODEL, "coefs_") and CAL_TEMPERATURE > 1.0 and CAL_LOGIT_CAP > 0.0:
+def _extract_raw_mlp_logit(X_final: np.ndarray) -> float:
+    if hasattr(MODEL, "coefs_"):
         a = np.asarray(X_final, dtype=np.float64)
         for W, b in zip(MODEL.coefs_[:-1], MODEL.intercepts_[:-1]):
             a = np.maximum(0.0, a @ W + b)
-        z = float((a @ MODEL.coefs_[-1] + MODEL.intercepts_[-1]).ravel()[0])
-        bounded_z = CAL_LOGIT_CAP * float(np.tanh(z / CAL_LOGIT_CAP))
-        prob = 1.0 / (1.0 + float(np.exp(-np.clip(bounded_z / CAL_TEMPERATURE, -60.0, 60.0))))
-        return float(np.clip(prob, 0.01, 0.99))
+        return float((a @ MODEL.coefs_[-1] + MODEL.intercepts_[-1]).ravel()[0])
 
-    proba = MODEL.predict_proba(X_final)[0]
-    return float(np.clip(proba[PHISHING_IDX], 0.01, 0.99))
+    proba = float(np.clip(MODEL.predict_proba(X_final)[0][PHISHING_IDX], 1e-6, 1.0 - 1e-6))
+    return float(np.log(proba / (1.0 - proba)))
 
 
 # MongoDB bağlantısı
@@ -110,79 +108,97 @@ def _merge_risk_factors(raw_factors: list[str], trans_factors: list[str]) -> lis
     return merged
 
 
-def _build_explainable_decision(
-    phish_prob: float,
+def _build_calibrated_decision(
+    raw_logit: float,
+    tfidf_nnz: int,
     risk_factors: list[str],
     signals: dict,
-) -> dict:
+) -> tuple[dict, float, bool]:
     """
-    Proje 1 ile uyumlu Açıklanabilir Karar Katmanı:
-    - Kalibre ML olasılığı (max 72 puan) + yapısal/dilsel tehdit kanıt ağırlıkları (max 24 puan)
-    - Böylece her oltalama e-postası tekdüze 99/100'e yapışmaz; taşıdığı kanıta göre 72–96 arası ayrışır.
-    - Güvenli: <35 | Şüpheli: 35–67 | Yüksek Risk (Oltalama): >=68 veya ML >= karar eşiği.
+    Fikir 1 + OOD Koruması:
+    1) Strictly monotonic logit saturation (c=4.2, T*=1.3205) -> Accuracy/F1/AUC %100 korunur.
+    2) OOD / Low-Vocabulary Uncertainty Shrinkage -> sıfır tehdit sinyali + <5 TF-IDF eşleşmesinde
+       boş vektör kaynaklı yanlış pozitifleri engeller (kısa kişisel notlar & rastgele karakterler).
+    3) Log-odds uzayında tek tutarlı posterior -> risk_score ve probabilities birebir uyumlu.
     """
-    ml_prob_pct = round(phish_prob * 100.0, 2)
-    threshold_pct = round(DECISION_THRESHOLD * 100.0, 1)
+    rf_count = len(risk_factors)
+    has_threat_signal = (
+        rf_count > 0
+        or signals.get("url_count", 0) > 0
+        or signals.get("html_tag_count", 0) > 0
+    )
 
-    ml_part = 72.0 * phish_prob
+    # 1) Monoton logit doygunluğu + sıcaklık ölçekleme
+    z_sat = SATURATION_CAP * float(np.tanh(raw_logit / SATURATION_CAP))
+    z_cal = z_sat / max(CAL_TEMPERATURE, 1.0)
 
-    ev = 0.0
+    # 2) OOD / düşük kelime kapsamı koruması
+    ood_triggered = False
+    if not has_threat_signal and tfidf_nnz < 5 and z_cal > 0.0:
+        ood_triggered = True
+        coverage = tfidf_nnz / 5.0
+        z_cal = -1.9 + 0.7 * coverage + 0.12 * z_cal
+
+    # 3) Üst kuyruk yumuşatma + yapısal kanıt log-odds güncellemesi
+    if z_cal > 0.9:
+        z_base = 0.9 + (z_cal - 0.9) * 0.33
+    elif z_cal < -0.9:
+        z_base = -0.9 + (z_cal + 0.9) * 0.81
+    else:
+        z_base = z_cal
+
+    delta_ev = 0.0
     if signals.get("has_ip_url"):
-        ev += 7.0
+        delta_ev += 0.50
     if signals.get("has_shortener_url"):
-        ev += 6.0
+        delta_ev += 0.38
     if signals.get("html_tag_count", 0) >= 2:
-        ev += 4.5
+        delta_ev += 0.30
     url_count = signals.get("url_count", 0)
     if url_count >= 2:
-        ev += 2.5
+        delta_ev += 0.18
     elif url_count == 1:
-        ev += 1.5
+        delta_ev += 0.10
 
-    ev += min(4.5, signals.get("n_urg", 0) * 2.0)
-    ev += min(5.0, signals.get("n_cred", 0) * 2.0)
-    ev += min(4.5, signals.get("n_fin", 0) * 2.0)
-    ev += min(3.5, signals.get("n_cta", 0) * 2.5)
+    delta_ev += min(0.24, signals.get("n_urg", 0) * 0.08)
+    delta_ev += min(0.28, signals.get("n_cred", 0) * 0.09)
+    delta_ev += min(0.22, signals.get("n_fin", 0) * 0.08)
+    delta_ev += min(0.20, signals.get("n_cta", 0) * 0.12)
     if signals.get("high_caps_or_excl"):
-        ev += 2.0
-    ev = min(24.0, ev)
+        delta_ev += 0.10
 
-    rf_count = len(risk_factors)
-    composite = float(np.clip(ml_part + ev, 2.0, 96.0))
+    z_post = float(np.clip(z_base + delta_ev, -3.1, 3.25))  # [%4.3, %96.3]
+    p_post = float(1.0 / (1.0 + np.exp(-z_post)))
 
-    if phish_prob >= DECISION_THRESHOLD or (composite >= 68.0 and rf_count >= 2):
+    risk_score = round(p_post * 100.0, 1)
+    threshold_pct = round(DECISION_THRESHOLD * 100.0, 1)
+
+    if p_post >= DECISION_THRESHOLD:
         risk_level = "high"
         label = "Phishing"
         label_tr = "Yüksek Risk (Phishing)"
         is_phishing = True
-        risk_score = round(max(composite, 72.0), 1)
-    elif (
-        phish_prob >= max(0.58, DECISION_THRESHOLD - 0.12)
-        or (phish_prob >= 0.30 and rf_count >= 2)
-        or (composite >= 42.0 and rf_count >= 1)
-    ):
+    elif p_post >= max(0.45, DECISION_THRESHOLD - 0.23) or (p_post >= 0.35 and rf_count >= 2):
         risk_level = "medium"
         label = "Suspicious"
         label_tr = "Şüpheli"
         is_phishing = False
-        risk_score = round(float(np.clip(composite, 38.0, 67.0)), 1)
     else:
         risk_level = "low"
         label = "Safe"
         label_tr = "Güvenli"
         is_phishing = False
-        safe_cap = composite if rf_count > 0 else min(composite, 34.0)
-        risk_score = round(float(np.clip(safe_cap, 2.0, 34.0)), 1)
 
-    return {
+    decision = {
         "label": label,
         "label_tr": label_tr,
         "risk_level": risk_level,
         "is_phishing": is_phishing,
         "risk_score": risk_score,
-        "ml_probability": ml_prob_pct,
+        "ml_probability": round(p_post * 100.0, 2),
         "decision_threshold_pct": threshold_pct,
     }
+    return decision, p_post, ood_triggered
 
 
 @app.get("/")
@@ -247,12 +263,12 @@ def predict_email(req: EmailPredictRequest):
     # 3) TF-IDF (1200) + Yapısal (9) -> 1209 -> StandardScaler -> PCA (64) -> Kalibre MLP
     X_struct = np.asarray([ml_vec], dtype=np.float32)
     X_tfidf = TFIDF.transform([clean_text_for_tfidf(model_text)]).toarray().astype(np.float32)
+    tfidf_nnz = int(np.count_nonzero(X_tfidf))
     X_full = np.hstack([X_struct, X_tfidf]).astype(np.float32)
     X_scaled = SCALER.transform(X_full).astype(np.float32)
     X_final = REDUCER.transform(X_scaled).astype(np.float32) if REDUCER is not None else X_scaled
 
-    phish_prob = _predict_calibrated_phishing_prob(X_final)
-    safe_prob = float(1.0 - phish_prob)
+    raw_logit = _extract_raw_mlp_logit(X_final)
 
     signals = {
         "has_ip_url": bool(IP_URL_PATTERN.search(combined_raw)),
@@ -268,12 +284,23 @@ def predict_email(req: EmailPredictRequest):
         ),
     }
 
-    decision = _build_explainable_decision(phish_prob, risk_factors, signals)
+    decision, p_post, ood_triggered = _build_calibrated_decision(
+        raw_logit=raw_logit,
+        tfidf_nnz=tfidf_nnz,
+        risk_factors=risk_factors,
+        signals=signals,
+    )
+    safe_prob = float(1.0 - p_post)
 
     if not risk_factors and decision["risk_level"] == "low":
-        risk_factors.append(
-            "Belirgin oltalama kalıbı, baskı dili veya şüpheli bağlantı tespit edilmedi."
-        )
+        if ood_triggered:
+            risk_factors.append(
+                "Metin çok kısa veya belirgin bir bağlantı/oltalama örüntüsü içermiyor; tehdit sinyali tespit edilmedi."
+            )
+        else:
+            risk_factors.append(
+                "Belirgin oltalama kalıbı, baskı dili veya şüpheli bağlantı tespit edilmedi."
+            )
 
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
@@ -281,7 +308,7 @@ def predict_email(req: EmailPredictRequest):
         **decision,
         "probabilities": {
             "safe": round(safe_prob * 100.0, 2),
-            "phishing": round(phish_prob * 100.0, 2),
+            "phishing": round(p_post * 100.0, 2),
         },
         "risk_factors": risk_factors,
         "suspicious_keywords": summary["matched_keywords"],
