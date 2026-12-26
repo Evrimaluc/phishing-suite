@@ -1,0 +1,15 @@
+Model: K-Nearest Neighbour (KNN) | Veri Temsili: ICA
+============================================================
+              precision    recall  f1-score   support
+
+        safe     0.9697    0.9163    0.9422      3000
+    phishing     0.9207    0.9713    0.9453      3000
+
+    accuracy                         0.9438      6000
+   macro avg     0.9452    0.9438    0.9438      6000
+weighted avg     0.9452    0.9438    0.9438      6000
+
+Sensitivity (Recall-Phishing): 0.9713
+Specificity (Recall-Safe)    : 0.9163
+ROC-AUC                      : 0.9836
+Train F1-Macro               : 1.0000 (Gap: +0.0562)

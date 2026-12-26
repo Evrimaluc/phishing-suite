@@ -1,0 +1,15 @@
+Model: K-Nearest Neighbour (KNN) | Veri Temsili: Autoencoder
+============================================================
+              precision    recall  f1-score   support
+
+        safe     0.9171    0.8993    0.9081      3000
+    phishing     0.9012    0.9187    0.9099      3000
+
+    accuracy                         0.9090      6000
+   macro avg     0.9092    0.9090    0.9090      6000
+weighted avg     0.9092    0.9090    0.9090      6000
+
+Sensitivity (Recall-Phishing): 0.9187
+Specificity (Recall-Safe)    : 0.8993
+ROC-AUC                      : 0.9684
+Train F1-Macro               : 1.0000 (Gap: +0.0910)

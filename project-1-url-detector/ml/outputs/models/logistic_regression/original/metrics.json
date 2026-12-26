@@ -12,7 +12,7 @@
   "mcc": 0.7197,
   "cohen_kappa": 0.7193,
   "roc_auc_macro": 0.9424,
-  "train_time_sec": 3.3141,
-  "infer_ms_per_sample": 0.0011,
+  "train_time_sec": 3.3487,
+  "infer_ms_per_sample": 0.0012,
   "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\logistic_regression\\original\\model.joblib"
 }

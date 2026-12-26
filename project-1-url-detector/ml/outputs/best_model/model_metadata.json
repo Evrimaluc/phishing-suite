@@ -21,7 +21,7 @@
     "mcc": 0.8303,
     "cohen_kappa": 0.8298,
     "roc_auc_macro": 0.9757,
-    "train_time_sec": 17.1528,
+    "train_time_sec": 17.0514,
     "infer_ms_per_sample": 0.0014
   },
   "accuracy": 0.8724,
@@ -29,7 +29,7 @@
   "mcc": 0.8303,
   "cohen_kappa": 0.8298,
   "roc_auc_macro": 0.9757,
-  "train_time_sec": 33.28,
+  "train_time_sec": 32.5,
   "stage2_cv_tuned": true,
   "stage2_config_name": "Soft_6 (d=9, mcw=2, lr=0.06, n=350)",
   "stage2_best_params": {

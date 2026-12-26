@@ -1,0 +1,31 @@
+PROJE 2 (E-POSTA OLTALAMA TESPİTİ — STRATEJİ B) — KARŞILAŞTIRMA ÖZETİ
+========================================================================
+Toplam Deney Sayısı : 40
+
+1) GENEL EN İYİ MODEL (Deploy Edilecek Model):
+   Algoritma        : Artificial Neural Network (MLP)
+   Veri Temsili     : PCA (64 boyut)
+   Accuracy         : 0.9613
+   F1-Macro         : 0.9613 (Overfit Gap: +0.0255)
+   Sensitivity/Spec : 0.9637 / 0.9590
+   ROC-AUC          : 0.993
+   Eğitim Süresi    : 1.63 sn
+
+2) KARAR EŞİĞİ KALİBRASYONU (3-Fold OOF — False Positive Kontrolü):
+   Kalibre Eşik     : 0.76 (Varsayılan: 0.50)
+   Test FP Sayısı   : 123 -> 79
+   Specificity      : 0.959 -> 0.9737
+   Sensitivity      : 0.9637 -> 0.9443
+   Kalibre F1-Macro : 0.959
+
+3) EN İYİ BOYUT İNDİRGENMİŞ MODEL:
+   Algoritma        : Artificial Neural Network (MLP)
+   Yöntem           : PCA (64 boyut, %94.71 azaltma)
+   Accuracy         : 0.9613
+   F1-Macro         : 0.9613 (Overfit Gap: +0.0255)
+   ROC-AUC          : 0.993
+   Eğitim Süresi    : 1.63 sn
+
+Deployment Paketi Konumları:
+   - C:\Users\user\Desktop\projeler\Github\phishing-suite\project-2-email-detector\ml\outputs\best_model
+   - C:\Users\user\Desktop\projeler\Github\phishing-suite\project-2-email-detector\backend\artifacts

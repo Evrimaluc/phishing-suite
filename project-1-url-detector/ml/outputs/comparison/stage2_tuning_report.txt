@@ -13,7 +13,7 @@ KARŞILAŞTIRMA (1. Aşama Baseline vs. 2. Aşama CV-Optimize — Kilitli Test S
   MCC                 : 0.8320  ->  0.8303
   Cohen's Kappa       : 0.8315  ->  0.8298
   ROC-AUC (Macro)     : 0.9749  ->  0.9757
-  Eğitim Süresi       : 17.86 sn  ->  33.28 sn
+  Eğitim Süresi       : 17.84 sn  ->  32.50 sn
 
 SINIF BAZLI TEST RAPORU (Seçilen Nihai XGBoost):
               precision    recall  f1-score   support

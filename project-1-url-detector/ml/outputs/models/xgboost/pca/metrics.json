@@ -12,7 +12,7 @@
   "mcc": 0.7681,
   "cohen_kappa": 0.7675,
   "roc_auc_macro": 0.9599,
-  "train_time_sec": 4.8981,
-  "infer_ms_per_sample": 0.0012,
+  "train_time_sec": 4.909,
+  "infer_ms_per_sample": 0.0015,
   "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\xgboost\\pca\\model.joblib"
 }

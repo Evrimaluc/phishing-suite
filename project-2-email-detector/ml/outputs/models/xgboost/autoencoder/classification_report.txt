@@ -1,0 +1,15 @@
+Model: XGBoost | Veri Temsili: Autoencoder
+============================================================
+              precision    recall  f1-score   support
+
+        safe     0.9055    0.9130    0.9092      3000
+    phishing     0.9123    0.9047    0.9085      3000
+
+    accuracy                         0.9088      6000
+   macro avg     0.9089    0.9088    0.9088      6000
+weighted avg     0.9089    0.9088    0.9088      6000
+
+Sensitivity (Recall-Phishing): 0.9047
+Specificity (Recall-Safe)    : 0.9130
+ROC-AUC                      : 0.9724
+Train F1-Macro               : 0.9461 (Gap: +0.0373)

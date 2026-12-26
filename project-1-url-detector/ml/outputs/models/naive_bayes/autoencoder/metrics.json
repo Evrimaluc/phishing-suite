@@ -12,7 +12,7 @@
   "mcc": 0.4916,
   "cohen_kappa": 0.486,
   "roc_auc_macro": 0.8316,
-  "train_time_sec": 0.0096,
-  "infer_ms_per_sample": 0.0015,
+  "train_time_sec": 0.0101,
+  "infer_ms_per_sample": 0.0016,
   "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\naive_bayes\\autoencoder\\model.joblib"
 }

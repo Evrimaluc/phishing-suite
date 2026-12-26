@@ -1,0 +1,15 @@
+Model: Gaussian Naive Bayes | Veri Temsili: LDA
+============================================================
+              precision    recall  f1-score   support
+
+        safe     0.9512    0.9550    0.9531      3000
+    phishing     0.9548    0.9510    0.9529      3000
+
+    accuracy                         0.9530      6000
+   macro avg     0.9530    0.9530    0.9530      6000
+weighted avg     0.9530    0.9530    0.9530      6000
+
+Sensitivity (Recall-Phishing): 0.9510
+Specificity (Recall-Safe)    : 0.9550
+ROC-AUC                      : 0.9901
+Train F1-Macro               : 0.9643 (Gap: +0.0113)

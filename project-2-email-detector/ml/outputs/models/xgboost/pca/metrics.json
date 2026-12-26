@@ -1,0 +1,20 @@
+{
+  "model_slug": "xgboost",
+  "model_name": "XGBoost",
+  "reduction_method": "PCA",
+  "n_features": 64,
+  "reduction_pct": 94.71,
+  "accuracy": 0.961,
+  "precision_macro": 0.961,
+  "recall_macro": 0.961,
+  "sensitivity": 0.9603,
+  "specificity": 0.9617,
+  "f1_macro": 0.961,
+  "f1_weighted": 0.961,
+  "train_f1_macro": 0.9901,
+  "overfit_gap": 0.0291,
+  "roc_auc": 0.9932,
+  "train_time_sec": 0.7108,
+  "infer_ms_per_sample": 0.0004,
+  "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-2-email-detector\\ml\\outputs\\models\\xgboost\\pca\\model.joblib"
+}

@@ -1,0 +1,1 @@
+# Proje 2 model egitim modulleri paketi

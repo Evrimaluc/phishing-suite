@@ -1,0 +1,20 @@
+{
+  "model_slug": "random_forest",
+  "model_name": "Random Forest",
+  "reduction_method": "ICA",
+  "n_features": 50,
+  "reduction_pct": 95.86,
+  "accuracy": 0.9405,
+  "precision_macro": 0.9406,
+  "recall_macro": 0.9405,
+  "sensitivity": 0.9327,
+  "specificity": 0.9483,
+  "f1_macro": 0.9405,
+  "f1_weighted": 0.9405,
+  "train_f1_macro": 0.9989,
+  "overfit_gap": 0.0584,
+  "roc_auc": 0.9872,
+  "train_time_sec": 1.3358,
+  "infer_ms_per_sample": 0.0082,
+  "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-2-email-detector\\ml\\outputs\\models\\random_forest\\ica\\model.joblib"
+}

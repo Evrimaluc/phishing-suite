@@ -1,0 +1,20 @@
+{
+  "model_slug": "naive_bayes",
+  "model_name": "Gaussian Naive Bayes",
+  "reduction_method": "Original",
+  "n_features": 1209,
+  "reduction_pct": 0.0,
+  "accuracy": 0.9157,
+  "precision_macro": 0.9183,
+  "recall_macro": 0.9157,
+  "sensitivity": 0.876,
+  "specificity": 0.9553,
+  "f1_macro": 0.9155,
+  "f1_weighted": 0.9155,
+  "train_f1_macro": 0.9201,
+  "overfit_gap": 0.0046,
+  "roc_auc": 0.932,
+  "train_time_sec": 0.1286,
+  "infer_ms_per_sample": 0.0073,
+  "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-2-email-detector\\ml\\outputs\\models\\naive_bayes\\original\\model.joblib"
+}

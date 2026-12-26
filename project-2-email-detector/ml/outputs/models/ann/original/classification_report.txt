@@ -1,0 +1,15 @@
+Model: Artificial Neural Network (MLP) | Veri Temsili: Original
+============================================================
+              precision    recall  f1-score   support
+
+        safe     0.9587    0.9600    0.9594      3000
+    phishing     0.9599    0.9587    0.9593      3000
+
+    accuracy                         0.9593      6000
+   macro avg     0.9593    0.9593    0.9593      6000
+weighted avg     0.9593    0.9593    0.9593      6000
+
+Sensitivity (Recall-Phishing): 0.9587
+Specificity (Recall-Safe)    : 0.9600
+ROC-AUC                      : 0.9933
+Train F1-Macro               : 0.9955 (Gap: +0.0362)

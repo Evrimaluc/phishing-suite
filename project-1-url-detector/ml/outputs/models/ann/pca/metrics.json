@@ -12,7 +12,7 @@
   "mcc": 0.7282,
   "cohen_kappa": 0.7267,
   "roc_auc_macro": 0.9477,
-  "train_time_sec": 1.9727,
+  "train_time_sec": 1.954,
   "infer_ms_per_sample": 0.0004,
   "model_path": "C:\\Users\\user\\Desktop\\projeler\\Github\\phishing-suite\\project-1-url-detector\\ml\\outputs\\models\\ann\\pca\\model.joblib"
 }

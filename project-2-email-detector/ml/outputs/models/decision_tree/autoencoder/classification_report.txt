@@ -1,0 +1,15 @@
+Model: Decision Tree | Veri Temsili: Autoencoder
+============================================================
+              precision    recall  f1-score   support
+
+        safe     0.8452    0.8520    0.8486      3000
+    phishing     0.8508    0.8440    0.8474      3000
+
+    accuracy                         0.8480      6000
+   macro avg     0.8480    0.8480    0.8480      6000
+weighted avg     0.8480    0.8480    0.8480      6000
+
+Sensitivity (Recall-Phishing): 0.8440
+Specificity (Recall-Safe)    : 0.8520
+ROC-AUC                      : 0.8586
+Train F1-Macro               : 0.9901 (Gap: +0.1421)

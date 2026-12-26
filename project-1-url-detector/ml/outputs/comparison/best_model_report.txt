@@ -10,7 +10,7 @@ Toplam Deney Sayısı : 40 (8 Algoritma × 5 Veri Temsili)
    MCC              : 0.8320
    Cohen's Kappa    : 0.8315
    ROC-AUC (Macro)  : 0.9749
-   Eğitim Süresi    : 17.15 sn
+   Eğitim Süresi    : 17.05 sn
 
 2) EN İYİ BOYUT İNDİRGENMİŞ MODEL:
    Algoritma        : XGBoost
@@ -20,7 +20,7 @@ Toplam Deney Sayısı : 40 (8 Algoritma × 5 Veri Temsili)
    MCC              : 0.7681
    Cohen's Kappa    : 0.7675
    ROC-AUC (Macro)  : 0.9599
-   Eğitim Süresi    : 4.90 sn
+   Eğitim Süresi    : 4.91 sn
 
 Deployment Paketi Konumları:
    - C:\Users\user\Desktop\projeler\Github\phishing-suite\project-1-url-detector\ml\outputs\best_model
