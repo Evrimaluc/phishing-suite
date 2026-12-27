@@ -125,11 +125,11 @@ export default function App() {
   }, [loadHistory, runAnalysis]);
 
   useEffect(() => {
-    if (result && resultRef.current) {
-      requestAnimationFrame(() => {
-        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
+    if (!result || !resultRef.current) return;
+    const timer = setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    return () => clearTimeout(timer);
   }, [result]);
 
   const handleSubmit = (e) => {
@@ -362,7 +362,7 @@ export default function App() {
         </section>
 
         {result && (
-          <div ref={resultRef} className="scroll-mt-28">
+          <div ref={resultRef} className="scroll-mt-2">
             <ResultSection result={result} />
           </div>
         )}
@@ -387,9 +387,8 @@ export default function App() {
           </div>
           <div className="flex items-center gap-2">
             <span
-              className={`inline-block w-2.5 h-2.5 rounded-full ${
-                isOnline ? "bg-success" : "bg-light-secondary"
-              }`}
+              className={`inline-block w-2.5 h-2.5 rounded-full ${isOnline ? "bg-success" : "bg-light-secondary"
+                }`}
               aria-hidden="true"
             />
             <span className="font-label text-sm font-medium text-light-on-surface-variant">

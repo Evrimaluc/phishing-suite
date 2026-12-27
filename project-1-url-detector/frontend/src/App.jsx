@@ -85,13 +85,13 @@ export default function App() {
   }, [loadHistory, runAnalysis]);
 
   useEffect(() => {
-    if (result && resultRef.current) {
-      requestAnimationFrame(() => {
-        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
+    if (!result || !resultRef.current) return;
+    const timer = setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    return () => clearTimeout(timer);
   }, [result]);
-
+  
   const handleSubmit = (e) => {
     e.preventDefault();
     runAnalysis(urlInput);
@@ -290,7 +290,7 @@ export default function App() {
 
         {/* Live ML Analysis Result */}
         {result && (
-          <div ref={resultRef} className="scroll-mt-28">
+          <div ref={resultRef} className="scroll-mt-2">
             <ResultSection result={result} />
           </div>
         )}
