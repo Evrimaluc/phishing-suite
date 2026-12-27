@@ -1,10 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Header from "./components/Header.jsx";
 import ResultSection from "./components/ResultSection.jsx";
 import HistorySection from "./components/HistorySection.jsx";
 import EducationalSection from "./components/EducationalSection.jsx";
 import {
-  APP_LINKS,
   fetchHealth,
   fetchHistory,
   predictUrl,
@@ -36,6 +35,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [health, setHealth] = useState(null);
   const [history, setHistory] = useState([]);
+  const resultRef = useRef(null);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -83,6 +83,14 @@ export default function App() {
       runAnalysis(incoming);
     }
   }, [loadHistory, runAnalysis]);
+
+  useEffect(() => {
+    if (result && resultRef.current) {
+      requestAnimationFrame(() => {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [result]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -281,7 +289,11 @@ export default function App() {
         </section>
 
         {/* Live ML Analysis Result */}
-        <ResultSection result={result} />
+        {result && (
+          <div ref={resultRef} className="scroll-mt-28">
+            <ResultSection result={result} />
+          </div>
+        )}
 
         {/* Live Recent Scans */}
         <HistorySection history={history} onSelectUrl={handlePreset} />
@@ -306,8 +318,9 @@ export default function App() {
           </div>
           <div className="flex items-center gap-2">
             <span
-              className={`inline-block w-2.5 h-2.5 rounded-full ${isOnline ? "bg-success" : "bg-light-secondary"
-                }`}
+              className={`inline-block w-2.5 h-2.5 rounded-full ${
+                isOnline ? "bg-success" : "bg-light-secondary"
+              }`}
               aria-hidden="true"
             />
             <span className="font-label text-sm font-medium text-light-on-surface-variant">

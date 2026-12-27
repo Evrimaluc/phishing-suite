@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Header from "./components/Header.jsx";
 import ResultSection from "./components/ResultSection.jsx";
 import HistorySection from "./components/HistorySection.jsx";
@@ -53,6 +53,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [health, setHealth] = useState(null);
   const [history, setHistory] = useState([]);
+  const resultRef = useRef(null);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -123,6 +124,14 @@ export default function App() {
     }
   }, [loadHistory, runAnalysis]);
 
+  useEffect(() => {
+    if (result && resultRef.current) {
+      requestAnimationFrame(() => {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [result]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     runAnalysis(subject, body);
@@ -146,15 +155,15 @@ export default function App() {
   return (
     <div
       id="top"
-      className="relative min-h-screen flex flex-col justify-between overflow-x-hidden"
+      className="relative isolate min-h-screen flex flex-col justify-between overflow-x-hidden"
     >
-      {/* Fixed Viewport Gold Gradient & Sparkles (Matches Homepage Vibrancy) */}
+      {/* Fixed Viewport Gold Gradient & Sparkles */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-ice-blue via-light-surface via-50% to-gold-mist overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-ice-blue via-light-surface via-40% to-gold-mist overflow-hidden"
       >
         <svg
-          className="absolute inset-x-0 bottom-0 w-full h-[78vh] min-h-[480px] text-gold-accent opacity-85"
+          className="absolute inset-x-0 bottom-0 w-full h-[88vh] min-h-[540px] text-gold-accent opacity-85"
           viewBox="0 0 1280 560"
           fill="none"
           preserveAspectRatio="xMidYMax slice"
@@ -206,7 +215,6 @@ export default function App() {
           <path d="M1196 444 Q1196 460 1212 460 Q1196 460 1196 476 Q1196 460 1180 460 Q1196 460 1196 444 Z" fill="currentColor" opacity="0.85" />
         </svg>
       </div>
-
 
       <Header />
 
@@ -353,7 +361,11 @@ export default function App() {
           </div>
         </section>
 
-        <ResultSection result={result} />
+        {result && (
+          <div ref={resultRef} className="scroll-mt-28">
+            <ResultSection result={result} />
+          </div>
+        )}
 
         <HistorySection history={history} onSelectEmail={handleSelectSample} />
 

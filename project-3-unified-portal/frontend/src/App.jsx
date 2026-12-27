@@ -41,15 +41,15 @@ export default function App() {
   return (
     <div
       id="top"
-      className="relative min-h-screen flex flex-col justify-between overflow-x-hidden"
+      className="relative isolate min-h-screen flex flex-col justify-between overflow-x-hidden"
     >
-      {/* Fixed Viewport Gold Gradient & Sparkles (Matches Homepage Vibrancy) */}
+      {/* Fixed Viewport Gold Gradient & Sparkles (Synced with URL & Email Pages) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-ice-blue via-light-surface via-50% to-gold-mist overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-ice-blue via-light-surface via-40% to-gold-mist overflow-hidden"
       >
         <svg
-          className="absolute inset-x-0 bottom-0 w-full h-[78vh] min-h-[480px] text-gold-accent opacity-85"
+          className="absolute inset-x-0 bottom-0 w-full h-[88vh] min-h-[540px] text-gold-accent opacity-85"
           viewBox="0 0 1280 560"
           fill="none"
           preserveAspectRatio="xMidYMax slice"
@@ -102,18 +102,17 @@ export default function App() {
         </svg>
       </div>
 
-
       <Header />
 
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-10 flex flex-col gap-gutter-xl">
-        {/* Hero Banner Card */}
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-gutter-lg md:px-page-margin py-8 sm:py-12 flex flex-col gap-gutter-xl">
+        {/* Hero Banner Card (Matched to URL & Email Height) */}
         <section
           aria-label="Anasayfa"
-          className="relative overflow-hidden rounded-2xl bg-light-primary text-light-on-primary border border-gold-accent/45 border-t-2 border-t-gold-accent/85 p-6 sm:p-9 shadow-lg"
+          className="relative overflow-hidden rounded-2xl bg-light-primary text-light-on-primary border border-gold-accent/45 border-t-2 border-t-gold-accent/85 p-6 sm:p-8 shadow-lg"
         >
           {/* Decorative Shield Watermark */}
           <svg
-            className="pointer-events-none absolute -right-4 -bottom-10 w-48 h-48 text-gold-accent opacity-20"
+            className="pointer-events-none absolute -right-4 -bottom-10 w-44 h-44 text-gold-accent opacity-20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -123,12 +122,12 @@ export default function App() {
             <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" />
           </svg>
 
-          <div className="relative z-10 flex flex-col gap-3 max-w-2xl">
-            <h1 className="font-headline text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-white">
+          <div className="relative z-10 flex flex-col gap-2">
+            <h1 className="font-headline text-3xl sm:text-4xl font-bold text-white tracking-tight">
               Bağlantılarınızı ve e-postalarınızı anında doğrulayın
             </h1>
 
-            <p className="font-body text-sm sm:text-base text-white/80 leading-relaxed">
+            <p className="font-body text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
               Şüpheli bir bağlantıyı veya gelen e-postayı aşağıdan girin; veriniz doğrudan ilgili
               analiz motoruna aktarılsın.
             </p>
