@@ -26,17 +26,17 @@ const PRESETS = [
   },
   {
     id: "preset-3",
-    title: "Quick favor — urgent client gift cards needed today",
-    description: "Şüpheli — Linksiz yönetici taklidi ve hediye kartı talebi",
-    subject: "Quick favor — urgent client gift cards needed today",
-    body: "Hi, I am stuck in a conference call with the investors right now and cannot answer my phone. Can you urgently purchase five $200 Apple gift cards for a client presentation and email me the redemption codes right away? I will have finance reimburse you by wire transfer this evening.",
+    title: "Request: Confirm updated team directory and contact sheet",
+    description: "Şüpheli — Dış kaynaklı ekip iletişim listesi talebi",
+    subject: "Request: Confirm updated team directory and contact sheet",
+    body: "Hi, we are refreshing our external partner contact sheet ahead of the audit next week. Could you please reply with the current department phone extensions and manager email addresses by end of day?",
   },
   {
     id: "preset-4",
-    title: "Yarınki proje toplantısı hakkında",
-    description: "Güvenli — Günlük iş ve proje iletişimi",
-    subject: "Yarınki proje toplantısı hakkında",
-    body: "Merhaba, yarın saat 14:00'te laboratuvarda buluşup sunum slaytlarının üzerinden geçelim mi? Rapor taslağını Drive klasörüne yükledim, müsait olunca göz atabilirsin. İyi çalışmalar.",
+    title: "Bitirme projesi jüri sunum sırası ve salon bilgisi",
+    description: "Güvenli — Akademik duyuru ve günlük iletişim",
+    subject: "Bitirme projesi jüri sunum sırası ve salon bilgisi",
+    body: "Merhaba arkadaşlar, Cuma günü yapılacak dönem sonu proje sunumlarının saat çizelgesi bölüm panosunda paylaşıldı. Her grubun 12 dakika sunum ve 5 dakika soru-cevap süresi bulunuyor. Sunum dosyalarınızı USB bellek ile yanınızda getirmeniz yeterli.",
   },
 ];
 
